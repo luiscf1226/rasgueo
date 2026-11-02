@@ -20,6 +20,7 @@ function Home() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/ruta" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Empezar nivel 0</Link>
+        <Link to="/guitarra" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Probar la guitarra virtual</Link>
       </div>
       <dl className="mt-8 flex flex-wrap gap-8">
         {stats.map(([n, label]) => (

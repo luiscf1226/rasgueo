@@ -47,6 +47,7 @@ function RootLayout() {
           <Link to="/" className="font-display text-xl font-extrabold">Rasgueo</Link>
           <div className="flex gap-4 text-sm font-semibold text-muted">
             <Link to="/ruta" activeProps={{ className: 'text-ink' }}>Ruta</Link>
+            <Link to="/guitarra" activeProps={{ className: 'text-ink' }}>Guitarra virtual</Link>
           </div>
         </div>
       </nav>
