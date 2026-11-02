@@ -3,7 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getEngine, type StrumDirection } from '~/audio/engine'
 import { noteMidi, noteName } from '~/audio/pitch'
 import { Fretboard } from '~/components/Fretboard'
-import { CHORDS, type ChordId } from '~/content/chords'
+import { PracticePanel } from '~/components/PracticePanel'
+import { CHORDS, isChordId, type ChordId } from '~/content/chords'
 
 export const Route = createFileRoute('/guitarra')({
   head: () => ({ meta: [{ title: 'Guitarra virtual · Rasgueo' }] }),
@@ -73,6 +74,7 @@ function Guitarra() {
         <button onClick={() => getEngine().arpeggio(chord.frets)} className="rounded-lg border-[1.5px] border-line px-4 py-2.5 text-sm font-bold">Arpegio</button>
         <span className="font-mono text-sm text-muted" aria-live="polite">{readout}</span>
       </div>
+      <PracticePanel onChord={(id) => isChordId(id) && setChordId(id)} />
     </main>
   )
 }
