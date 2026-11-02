@@ -1,0 +1,5 @@
+rasgueo.html
+docs/issues/.body.md
+node_modules/
+.env*
+!.env.example
