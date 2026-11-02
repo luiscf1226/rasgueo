@@ -3,3 +3,13 @@ docs/issues/.body.md
 node_modules/
 .env*
 !.env.example
+node_modules/
+.output/
+dist/
+.tanstack/
+.vinxi/
+.nitro/
+.env
+.env.local
+.env.*.local
+src/routeTree.gen.ts

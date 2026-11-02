@@ -19,3 +19,21 @@ React 19 · TanStack Start (SSR) · TanStack Router · TanStack Query · Convex 
 | Fase 3 · Canciones + beta | 7–8 | Canciones, derechos, deploy, analítica, beta con 20 alumnos |
 
 Tercer Cielo no está afiliado a este proyecto.
+
+## Desarrollo
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm test       # contenido y afinación
+pnpm typecheck
+pnpm build && pnpm start
+```
+
+Copia `.env.example` a `.env.local`. Convex (#2) y Clerk (#3) todavía no están conectados.
+
+| Carpeta | Qué hay |
+|---|---|
+| `src/routes/` | Rutas de TanStack Router (`/`, `/ruta`) |
+| `src/content/` | Niveles, lecciones, acordes y canciones (sin letras) |
+| `src/audio/` | Motor de guitarra Karplus-Strong y cálculo de notas |
