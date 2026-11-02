@@ -9,6 +9,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import time
 
 REPO = "luiscf1226/rasgueo"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -502,8 +503,13 @@ def epic_body(numbers):
     return "\n".join(lines)
 
 
-def gh(*args):
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout.strip()
+def gh(*args, tries=8):
+    for attempt in range(tries):
+        r = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout.strip()
+        time.sleep(2 * (attempt + 1))
+    sys.exit(f"gh {' '.join(args[:2])} falló: {r.stderr.strip()}")
 
 
 def main():

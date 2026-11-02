@@ -22,7 +22,7 @@ Convex es el backend (base de datos, funciones, archivos). En el frontend lo con
 - https://docs.convex.dev/client/tanstack/tanstack-query
 
 ## Depende de
-- Crear proyecto con TanStack Start, React y TypeScript
+- #1
 
 ---
 Propuesta: `docs/propuesta.html`

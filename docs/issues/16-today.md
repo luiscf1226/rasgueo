@@ -15,8 +15,8 @@
 - Al terminar los 4 bloques se registran 20 minutos y la racha sube
 
 ## Depende de
-- Sesiones de práctica y racha diaria
-- Practicador de progresiones con metrónomo
+- #15
+- #10
 
 ---
 Propuesta: `docs/propuesta.html`

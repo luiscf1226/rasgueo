@@ -15,8 +15,8 @@ En la maqueta solo están las estrofas tomadas de LaCuerda: *Mi último día* in
 - Se puede tocar cada canción de principio a fin siguiendo solo el mapa del sitio
 
 ## Depende de
-- Practicador de progresiones con metrónomo
-- Modelo de contenido: niveles, lecciones, acordes y canciones
+- #10
+- #11
 
 ---
 Propuesta: `docs/propuesta.html`

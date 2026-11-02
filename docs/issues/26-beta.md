@@ -13,10 +13,10 @@
 - 20 cuentas activas y un informe con las 4 métricas
 
 ## Depende de
-- Deploy de producción: TanStack Start, Convex y Clerk
-- Canciones: Mi último día y Yo te extrañaré
-- Analítica de las métricas del MVP
-- Revisión de derechos de autor y uso de nombre
+- #22
+- #20
+- #25
+- #21
 
 ---
 Propuesta: `docs/propuesta.html`

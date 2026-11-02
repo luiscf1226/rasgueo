@@ -34,7 +34,7 @@ Clerk maneja el inicio de sesión. Convex valida el token de Clerk en cada query
 - https://clerk.com/docs/quickstarts/tanstack-start
 
 ## Depende de
-- Conectar Convex con TanStack Query
+- #2
 
 ---
 Propuesta: `docs/propuesta.html`

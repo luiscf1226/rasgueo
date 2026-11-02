@@ -16,9 +16,9 @@
 - Lector de pantalla anuncia el acorde seleccionado
 
 ## Depende de
-- Motor de audio de guitarra (Karplus-Strong)
-- Sistema de diseño y layout base
-- Modelo de contenido: niveles, lecciones, acordes y canciones
+- #8
+- #7
+- #11
 
 ---
 Propuesta: `docs/propuesta.html`

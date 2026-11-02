@@ -19,8 +19,8 @@
 - Las 4 métricas se pueden calcular para la cohorte de la beta
 
 ## Depende de
-- Guardar el progreso de lecciones en Convex
-- Sesiones de práctica y racha diaria
+- #14
+- #15
 
 ---
 Propuesta: `docs/propuesta.html`

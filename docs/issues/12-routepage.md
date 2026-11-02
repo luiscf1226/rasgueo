@@ -13,9 +13,9 @@
 - El consejo cambia al cambiar el modo
 
 ## Depende de
-- Estructura de rutas con TanStack Router
-- Modelo de contenido: niveles, lecciones, acordes y canciones
-- Sistema de diseño y layout base
+- #6
+- #11
+- #7
 
 ---
 Propuesta: `docs/propuesta.html`

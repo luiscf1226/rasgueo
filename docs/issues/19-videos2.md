@@ -11,7 +11,7 @@
 - Las 28 lecciones tienen video
 
 ## Depende de
-- Grabar videos de los niveles 0 a 2
+- #13
 
 ---
 Propuesta: `docs/propuesta.html`

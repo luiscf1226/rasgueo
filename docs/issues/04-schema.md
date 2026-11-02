@@ -23,7 +23,7 @@ El contenido de las lecciones vive en el repo (TypeScript versionado, ver issue 
 - Ninguna función pública de usuario se puede llamar sin sesión
 
 ## Depende de
-- Conectar Convex con TanStack Query
+- #2
 
 ---
 Propuesta: `docs/propuesta.html`

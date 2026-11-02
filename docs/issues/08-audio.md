@@ -19,7 +19,7 @@ La maqueta ya sintetiza cuerdas con Web Audio. Hay que pasarlo a un módulo Type
 - No hay clics audibles al rasguear rápido
 
 ## Depende de
-- Crear proyecto con TanStack Start, React y TypeScript
+- #1
 
 ---
 Propuesta: `docs/propuesta.html`

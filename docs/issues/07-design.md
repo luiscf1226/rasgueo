@@ -17,7 +17,7 @@ Llevar a componentes el diseño de la maqueta (`docs/propuesta.html`).
 - Contraste AA en ambos temas
 
 ## Depende de
-- Crear proyecto con TanStack Start, React y TypeScript
+- #1
 
 ---
 Propuesta: `docs/propuesta.html`

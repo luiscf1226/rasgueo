@@ -14,8 +14,8 @@
 - Un usuario no puede leer grabaciones de otro
 
 ## Depende de
-- Guardar el progreso de lecciones en Convex
-- Afinador por micrófono
+- #14
+- #17
 
 ---
 Propuesta: `docs/propuesta.html`

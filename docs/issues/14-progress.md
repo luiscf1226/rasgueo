@@ -14,8 +14,8 @@
 - No hay filas duplicadas al hacer doble clic
 
 ## Depende de
-- Crear el usuario en Convex al iniciar sesión
-- Páginas de ruta, nivel y lección
+- #5
+- #12
 
 ---
 Propuesta: `docs/propuesta.html`

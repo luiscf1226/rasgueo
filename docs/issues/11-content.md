@@ -17,7 +17,7 @@ El contenido es estático y versionado en el repo para poder revisarlo en PRs.
 - El test de integridad pasa
 
 ## Depende de
-- Crear proyecto con TanStack Start, React y TypeScript
+- #1
 
 ---
 Propuesta: `docs/propuesta.html`

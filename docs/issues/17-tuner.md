@@ -14,7 +14,7 @@
 - Detecta las 6 cuerdas al aire con error menor a 5 cents en una guitarra real
 
 ## Depende de
-- Motor de audio de guitarra (Karplus-Strong)
+- #8
 
 ---
 Propuesta: `docs/propuesta.html`

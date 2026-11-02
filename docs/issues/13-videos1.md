@@ -12,7 +12,7 @@
 - Las 13 lecciones tienen video reproducible en la página de lección
 
 ## Depende de
-- Modelo de contenido: niveles, lecciones, acordes y canciones
+- #11
 
 ---
 Propuesta: `docs/propuesta.html`

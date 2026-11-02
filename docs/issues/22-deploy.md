@@ -14,7 +14,7 @@
 - Inicio de sesión funciona en el dominio de producción
 
 ## Depende de
-- Autenticación con Clerk integrada a Convex
+- #3
 
 ---
 Propuesta: `docs/propuesta.html`

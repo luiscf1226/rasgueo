@@ -17,8 +17,8 @@ Necesitamos una fila en `users` por cada cuenta de Clerk para guardar modo, zona
 - Iniciar sesión otra vez no duplica la fila
 
 ## Depende de
-- Autenticación con Clerk integrada a Convex
-- Esquema de datos en Convex
+- #3
+- #4
 
 ---
 Propuesta: `docs/propuesta.html`

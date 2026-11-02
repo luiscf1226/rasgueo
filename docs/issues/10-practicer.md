@@ -19,8 +19,8 @@ Toca la progresión de una canción con el patrón balada (↓ · ↓ ↑ · ↑
 - El resaltado coincide con el sonido a simple vista
 
 ## Depende de
-- Motor de audio de guitarra (Karplus-Strong)
-- Componente de mástil y selector de acordes
+- #8
+- #9
 
 ---
 Propuesta: `docs/propuesta.html`

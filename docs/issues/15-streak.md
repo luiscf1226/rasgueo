@@ -12,7 +12,7 @@
 - Practicar a las 23:50 y a las 00:10 hora local cuenta dos días distintos
 
 ## Depende de
-- Guardar el progreso de lecciones en Convex
+- #14
 
 ---
 Propuesta: `docs/propuesta.html`
