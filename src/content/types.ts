@@ -12,7 +12,17 @@ export type Chord = {
   variant?: 'facil' | 'cejilla'
 }
 
-export type Lesson = { id: string; title: string; minutes: number }
+/** Ejercicio que abre el practicador con una progresión y una velocidad. */
+export type Exercise = { progression: string; bpm: number }
+
+export type Lesson = {
+  id: string
+  title: string
+  minutes: number
+  exercise?: Exercise
+  /** Id del video en el proveedor elegido (#13, #19). Sin él la lección muestra un aviso. */
+  videoId?: string
+}
 
 export type Level = {
   id: string
@@ -30,7 +40,7 @@ export type Level = {
 
 export type Progression = { id: string; label: string; chords: readonly string[] }
 
-export type SongSection = { name: string; chords: readonly string[]; verified: boolean }
+export type SongSection = { name: string; chords: readonly string[]; progression: string; verified: boolean }
 
 export type Song = {
   slug: string

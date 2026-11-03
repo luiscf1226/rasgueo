@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHORDS, isChordId } from './chords'
-import { CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS } from './levels'
-import { PROGRESSIONS, SONGS } from './songs'
+import { ALL_LESSONS, CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS, currentExercise, nextLesson } from './levels'
+import { PROGRESSIONS, SONGS, findProgression } from './songs'
 
 describe('contenido', () => {
   it('tiene 6 niveles numerados del 0 al 6 y 28 lecciones', () => {
@@ -33,5 +33,19 @@ describe('contenido', () => {
         else expect(c.fingers[i], `${c.id} cuerda ${6 - i}`).toBeGreaterThan(0)
       })
     }
+  })
+
+  it('cada ejercicio y cada sección apunta a una progresión que existe', () => {
+    const refs = [...ALL_LESSONS.flatMap((l) => (l.exercise ? [l.exercise.progression] : [])), ...SONGS.flatMap((s) => s.sections.map((x) => x.progression))]
+    for (const id of refs) expect(findProgression(id), id).toBeDefined()
+  })
+
+  it('la siguiente lección y el ejercicio actual avanzan con el progreso', () => {
+    expect(nextLesson(new Set())?.id).toBe('n0-1')
+    expect(currentExercise(new Set())).toEqual({ progression: 'nivel-2', bpm: 60 })
+    const hasta = new Set(ALL_LESSONS.slice(0, 5).map((l) => l.id)) // nivel 0 + n1-1
+    expect(nextLesson(hasta)?.id).toBe('n1-2')
+    expect(currentExercise(hasta)).toEqual({ progression: 'd-a', bpm: 50 })
+    expect(nextLesson(new Set(ALL_LESSONS.map((l) => l.id)))).toBeUndefined()
   })
 })
