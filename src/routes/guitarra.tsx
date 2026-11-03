@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { getEngine, type StrumDirection } from '~/audio/engine'
 import { noteMidi, noteName } from '~/audio/pitch'
 import { Fretboard } from '~/components/Fretboard'
 import { PracticePanel } from '~/components/PracticePanel'
 import { CHORDS, isChordId, type ChordId } from '~/content/chords'
+import { findProgression } from '~/content/songs'
+
+type Search = { prog?: string; bpm?: number }
 
 export const Route = createFileRoute('/guitarra')({
+  validateSearch: (raw: Record<string, unknown>): Search => {
+    const prog = typeof raw.prog === 'string' && findProgression(raw.prog) ? raw.prog : undefined
+    const n = Number(raw.bpm)
+    const bpm = Number.isFinite(n) ? Math.round(Math.min(120, Math.max(50, n))) : undefined
+    return { ...(prog && { prog }), ...(bpm && { bpm }) }
+  },
   head: () => ({ meta: [{ title: 'Guitarra virtual · Rasgueo' }] }),
   component: Guitarra,
 })
@@ -14,6 +23,8 @@ export const Route = createFileRoute('/guitarra')({
 const PICKER: readonly ChordId[] = ['Em', 'G', 'D', 'A', 'C', 'Am', 'Bm', 'F#m', 'E']
 
 function Guitarra() {
+  const search = Route.useSearch()
+  const navigate = useNavigate({ from: '/guitarra' })
   const [chordId, setChordId] = useState<ChordId>('D')
   const [readout, setReadout] = useState('Toca un traste o elige un acorde')
   const chord = CHORDS[chordId]
@@ -74,7 +85,12 @@ function Guitarra() {
         <button onClick={() => getEngine().arpeggio(chord.frets)} className="rounded-lg border-[1.5px] border-line px-4 py-2.5 text-sm font-bold">Arpegio</button>
         <span className="font-mono text-sm text-muted" aria-live="polite">{readout}</span>
       </div>
-      <PracticePanel onChord={(id) => isChordId(id) && setChordId(id)} />
+      <PracticePanel
+        progression={search.prog}
+        bpm={search.bpm ?? 72}
+        onChange={({ progression, bpm }) => void navigate({ search: { prog: progression, bpm }, replace: true, resetScroll: false })}
+        onChord={(id) => isChordId(id) && setChordId(id)}
+      />
     </main>
   )
 }

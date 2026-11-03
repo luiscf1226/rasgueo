@@ -113,5 +113,9 @@ export const nextLesson = (done: ReadonlySet<string>) => ALL_LESSONS.find((l) =>
 export const currentExercise = (done: ReadonlySet<string>): Exercise => {
   const next = nextLesson(done)
   const upTo = next ? ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(next) + 1) : ALL_LESSONS
-  return upTo.findLast((l) => l.exercise)?.exercise ?? { progression: 'nivel-2', bpm: 60 }
+  for (let i = upTo.length - 1; i >= 0; i--) {
+    const exercise = upTo[i]?.exercise
+    if (exercise) return exercise
+  }
+  return { progression: 'nivel-2', bpm: 60 }
 }

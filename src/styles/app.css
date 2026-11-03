@@ -32,3 +32,7 @@
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.6; }
 .wrap { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
