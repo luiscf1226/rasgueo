@@ -1,0 +1,58 @@
+import { ConvexError, v } from 'convex/values'
+import { mutation, query } from './_generated/server'
+import { authedMutation, getCurrentUser } from './lib/auth'
+import { mode } from './schema'
+
+/** Crea o actualiza el usuario de la sesión actual. Idempotente. */
+export const store = mutation({
+  args: { timezone: v.string() },
+  handler: async (ctx, { timezone }) => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) throw new ConvexError('No hay sesión.')
+    const fields = {
+      name: identity.name ?? identity.nickname ?? 'Alumno',
+      email: identity.email,
+      imageUrl: identity.pictureUrl,
+    }
+    const existing = await getCurrentUser(ctx)
+    if (existing) {
+      await ctx.db.patch(existing._id, fields)
+      return existing._id
+    }
+    return await ctx.db.insert('users', { clerkId: identity.subject, mode: 'fisica', timezone, ...fields })
+  },
+})
+
+export const me = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx)
+    return user && { name: user.name, mode: user.mode, imageUrl: user.imageUrl }
+  },
+})
+
+export const setMode = authedMutation({
+  args: { mode },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(ctx.user._id, { mode: args.mode })
+  },
+})
+
+/** Borra al usuario de la sesión y todo su progreso. */
+export const removeAccount = authedMutation({
+  args: {},
+  handler: async (ctx) => {
+    const id = ctx.user._id
+    for (const row of await ctx.db.query('lessonProgress').withIndex('by_user', (q) => q.eq('userId', id)).collect()) {
+      await ctx.db.delete(row._id)
+    }
+    for (const row of await ctx.db.query('practiceSessions').withIndex('by_user_day', (q) => q.eq('userId', id)).collect()) {
+      await ctx.db.delete(row._id)
+    }
+    for (const row of await ctx.db.query('recordings').withIndex('by_user_level', (q) => q.eq('userId', id)).collect()) {
+      await ctx.storage.delete(row.storageId)
+      await ctx.db.delete(row._id)
+    }
+    await ctx.db.delete(id)
+  },
+})
