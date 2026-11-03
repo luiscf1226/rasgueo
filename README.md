@@ -28,7 +28,7 @@ npx convex dev  # la primera vez crea tu deployment de desarrollo y escribe .env
 pnpm dev        # http://localhost:3000
 pnpm test
 pnpm typecheck
-pnpm build && pnpm start
+pnpm build && pnpm start   # servidor Node en .output/
 ```
 
 Si `npx convex dev` avisa que `/tmp` está en otro sistema de archivos, usa `CONVEX_TMPDIR=$PWD/.convex-tmp`.
@@ -46,8 +46,12 @@ Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/routes/` | Rutas de TanStack Router (`/`, `/ruta`, `/guitarra`) |
+| `src/routes/` | `/`, `/ruta`, `/ruta/$nivel`, `/leccion/$id`, `/guitarra`, `/canciones`, `/canciones/$slug`, `/afinador`, `/hoy`, `/entrar`, `/perfil` (con sesión) |
 | `src/content/` | Niveles, lecciones, acordes y canciones (sin letras) |
-| `src/audio/` | Motor de guitarra, practicador y cálculo de notas |
-| `src/lib/` | Variables de entorno y progreso (Convex o navegador) |
-| `convex/` | Esquema, usuarios y progreso |
+| `src/audio/` | Motor de guitarra, practicador, afinador y cálculo de notas |
+| `src/lib/` | Sesión, progreso, hitos, modo y práctica (Convex con sesión, navegador sin ella) |
+| `convex/` | Esquema, usuarios, progreso, práctica, grabaciones y métricas |
+
+Métricas de la beta: `npx convex run analytics:metrics`.
+
+Deploy a producción: [`docs/deploy.md`](docs/deploy.md).
