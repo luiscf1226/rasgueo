@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values'
 import { mutation, query } from './_generated/server'
 import { authedMutation, getCurrentUser } from './lib/auth'
+import { track } from './lib/events'
 import { mode } from './schema'
 
 /** Crea o actualiza el usuario de la sesión actual. Idempotente. */
@@ -34,7 +35,9 @@ export const me = query({
 export const setMode = authedMutation({
   args: { mode },
   handler: async (ctx, args) => {
+    if (ctx.user.mode === args.mode) return
     await ctx.db.patch(ctx.user._id, { mode: args.mode })
+    await track(ctx, ctx.user._id, 'mode_changed', { from: ctx.user.mode, to: args.mode })
   },
 })
 
@@ -47,6 +50,12 @@ export const removeAccount = authedMutation({
       await ctx.db.delete(row._id)
     }
     for (const row of await ctx.db.query('practiceSessions').withIndex('by_user_day', (q) => q.eq('userId', id)).collect()) {
+      await ctx.db.delete(row._id)
+    }
+    for (const row of await ctx.db.query('events').withIndex('by_user', (q) => q.eq('userId', id)).collect()) {
+      await ctx.db.delete(row._id)
+    }
+    for (const row of await ctx.db.query('milestones').withIndex('by_user_level', (q) => q.eq('userId', id)).collect()) {
       await ctx.db.delete(row._id)
     }
     for (const row of await ctx.db.query('recordings').withIndex('by_user_level', (q) => q.eq('userId', id)).collect()) {

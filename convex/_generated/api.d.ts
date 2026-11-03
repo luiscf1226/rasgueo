@@ -8,9 +8,13 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as health from "../health.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_events from "../lib/events.js";
+import type * as practice from "../practice.js";
 import type * as progress from "../progress.js";
+import type * as recordings from "../recordings.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,9 +24,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   health: typeof health;
   "lib/auth": typeof lib_auth;
+  "lib/events": typeof lib_events;
+  practice: typeof practice;
   progress: typeof progress;
+  recordings: typeof recordings;
   users: typeof users;
 }>;
 
