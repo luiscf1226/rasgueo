@@ -1,12 +1,17 @@
 import type { ChordId } from './chords'
 import type { Exercise, Level } from './types'
+import { VIDEOS } from './videos'
 
 type RouteLevel = Omit<Level, 'newChords'> & { newChords: readonly ChordId[] }
 
 type LessonSpec = readonly [title: string, minutes: number, exercise?: Exercise]
 
 const lessons = (levelId: string, items: readonly LessonSpec[]) =>
-  items.map(([title, minutes, exercise], i) => ({ id: `${levelId}-${i + 1}`, title, minutes, ...(exercise && { exercise }) }))
+  items.map(([title, minutes, exercise], i) => {
+    const id = `${levelId}-${i + 1}`
+    const videoId = VIDEOS[id]
+    return { id, title, minutes, ...(exercise && { exercise }), ...(videoId && { videoId }) }
+  })
 
 const ex = (progression: string, bpm: number): Exercise => ({ progression, bpm })
 

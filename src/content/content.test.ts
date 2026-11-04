@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHORDS, isChordId } from './chords'
 import { ALL_LESSONS, CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS, currentExercise, nextLesson } from './levels'
 import { PROGRESSIONS, SONGS, findProgression } from './songs'
+import { VIDEOS } from './videos'
 
 describe('contenido', () => {
   it('tiene 6 niveles numerados del 0 al 6 y 28 lecciones', () => {
@@ -12,6 +13,14 @@ describe('contenido', () => {
   it('usa ids de lección únicos', () => {
     const ids = LEVELS.flatMap((l) => l.lessons.map((x) => x.id))
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('solo asigna videos a lecciones que existen', () => {
+    const ids = new Set(ALL_LESSONS.map((l) => l.id))
+    for (const [id, videoId] of Object.entries(VIDEOS)) {
+      expect(ids.has(id), id).toBe(true)
+      expect(videoId).toMatch(/^[\w-]{11}$/)
+    }
   })
 
   it('enseña 8 acordes', () => {
