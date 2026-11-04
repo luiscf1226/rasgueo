@@ -6,7 +6,7 @@ Frontend en Vercel (Nitro detecta Vercel al compilar) y backend en el deployment
 
 1. **Convex:** en el dashboard del proyecto `rasgueo`, crea una *Production Deploy Key* (Settings → Deploy keys).
 2. **Clerk:** crea la instancia de producción con tu dominio. Activa la integración con Convex.
-3. **Convex prod:** `npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://clerk.<tu-dominio>` y descomenta el proveedor en `convex/auth.config.ts`, si no lo hiciste ya.
+3. **Convex prod:** `npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://clerk.<tu-dominio>`. Sin esa variable `npx convex deploy` falla.
 4. **Vercel:** importa el repo `luiscf1226/rasgueo`. `vercel.json` ya trae el comando de build. En *Environment Variables* de Production:
 
 | Variable | Valor |

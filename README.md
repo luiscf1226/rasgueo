@@ -35,12 +35,11 @@ Si `npx convex dev` avisa que `/tmp` está en otro sistema de archivos, usa `CON
 
 ### Cuentas (Clerk)
 
-Sin claves de Clerk la app funciona sin cuentas y el progreso se guarda en el navegador. Para activar las cuentas:
+Las cuentas usan la app "Rasgueo" de Clerk, que ya tiene activada la integración con Convex. Sin claves de Clerk en `.env.local` la app funciona sin cuentas y el progreso se guarda en el navegador.
 
-1. Crea la app en Clerk y activa la integración con Convex en su panel.
-2. Pon `VITE_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en `.env.local`.
-3. `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<tu-app>.clerk.accounts.dev`
-4. Descomenta el proveedor en `convex/auth.config.ts`.
+1. Pon `VITE_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en `.env.local` (Clerk → API keys).
+2. Cada deployment de Convex necesita `CLERK_JWT_ISSUER_DOMAIN`, o `npx convex dev` falla:
+   `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://accurate-grouse-1603.clerk.accounts.dev`
 
 Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
