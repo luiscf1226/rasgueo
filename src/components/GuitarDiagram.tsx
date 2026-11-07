@@ -1,5 +1,5 @@
 import { getEngine } from '~/audio/engine'
-import type { Chord } from '~/content/types'
+import type { Chord, NotePos } from '~/content/types'
 import { buttonClass } from './ui'
 
 /** Guitarra completa de lado: clavijas a la izquierda, cuerpo a la derecha, 1.ª cuerda (la más delgada) arriba. */
@@ -35,12 +35,32 @@ function describe(chord: Chord) {
 }
 
 type Props = {
-  /** Sin acorde, la guitarra muestra el nombre de cada parte. */
+  /** Sin acorde ni notas, la guitarra muestra el nombre de cada parte. */
   chord?: Chord
+  notes?: readonly NotePos[]
+  /** Nota de `notes` que está sonando. */
+  active?: number
+  notesLabel?: string
 }
 
-export function GuitarDiagram({ chord }: Props) {
-  const label = chord ? describe(chord) : 'Partes de la guitarra: clavijas, cejuela, trastes, mástil, boca, puente y las seis cuerdas.'
+/** Cejilla: el índice pisa varias cuerdas en el traste más bajo del acorde. */
+function barreOf(chord: Chord) {
+  const strings = chord.fingers.flatMap((f, i) => (f === 1 ? [i] : []))
+  const frets = new Set(strings.map((i) => chord.frets[i]))
+  if (strings.length < 2 || frets.size !== 1) return null
+  return { fret: chord.frets[strings[0]!]!, from: strings[0]!, to: strings[strings.length - 1]! }
+}
+
+export function GuitarDiagram({ chord, notes, active, notesLabel }: Props) {
+  const label = chord
+    ? describe(chord)
+    : notes
+      ? (notesLabel ?? `Notas en el mástil: ${notes.map((n) => `cuerda ${6 - n.s} traste ${n.f}`).join(', ')}.`)
+      : 'Partes de la guitarra: clavijas, cejuela, trastes, mástil, boca, puente y las seis cuerdas.'
+  const maxFret = Math.max(5, ...(chord?.frets ?? []), ...(notes ?? []).map((n) => n.f))
+  const barre = chord ? barreOf(chord) : null
+  // En pantallas chicas solo se ve el clavijero y los trastes que se usan.
+  const mobileRight = fretX(Math.min(14, maxFret)) + 24
   const art = (
     <>
       {/* Cuerpo */}
@@ -76,7 +96,7 @@ export function GuitarDiagram({ chord }: Props) {
         <rect key={k} x={fretX(k + 1) - 1.5} y={TOP - 12} width={3} height={GAP * 5 + 24} fill="#B9BEC6" />
       ))}
       <rect x={NUT - 4} y={TOP - 12} width={7} height={GAP * 5 + 24} fill="#EFE7D6" />
-      {[1, 2, 3, 4, 5].map((n) => (
+      {Array.from({ length: Math.min(14, maxFret) }, (_, k) => k + 1).map((n) => (
         <text key={n} x={(fretX(n) + fretX(n - 1)) / 2} y={TOP + GAP * 5 + 30} textAnchor="middle" className="fill-muted font-mono text-[13px] font-semibold">
           {n}
         </text>
@@ -96,8 +116,32 @@ export function GuitarDiagram({ chord }: Props) {
           <text x={LABEL_W - 8} y={stringY(i) + 4} textAnchor="end" className="fill-ink font-mono text-[13px] font-semibold">{name}</text>
         </g>
       ))}
-      {chord ? (
+      {notes ? (
+        notes.map((n, k) => {
+          const x = n.f === 0 ? NUT - 18 : dotX(n.f)
+          const on = k === active
+          const color = n.finger ? FINGERS[n.finger - 1]?.color : n.root ? '#B4561B' : '#2C5A86'
+          return (
+            <g key={k}>
+              {on && <circle cx={x} cy={stringY(n.s)} r={18} fill="none" stroke="#E0A458" strokeWidth={3} />}
+              <circle cx={x} cy={stringY(n.s)} r={on ? 13 : 11} fill={color} stroke={n.root ? '#FFFFFF' : 'none'} strokeWidth={2} />
+              <text x={x} y={stringY(n.s) + 4.5} textAnchor="middle" fill="#FFFFFF" className="font-mono text-[11px] font-bold">{n.label ?? n.finger ?? ''}</text>
+            </g>
+          )
+        })
+      ) : chord ? (
         <>
+          {barre && (
+            <rect
+              x={dotX(barre.fret) - 10}
+              y={stringY(barre.to) - 12}
+              width={20}
+              height={stringY(barre.from) - stringY(barre.to) + 24}
+              rx={10}
+              fill={FINGERS[0].color}
+              opacity={0.85}
+            />
+          )}
           {chord.frets.map((fret, i) => {
             const y = stringY(i)
             if (fret < 0) return <text key={i} x={NUT - 18} y={y + 5} textAnchor="middle" fill="#FF8A65" className="font-mono text-[20px] font-bold">×</text>
@@ -127,10 +171,9 @@ export function GuitarDiagram({ chord }: Props) {
   return (
     <figure className="grid gap-3">
       <div className="overflow-x-auto rounded-lg bg-bg">
-        {chord ? (
+        {chord || notes ? (
           <>
-            {/* En pantallas chicas: solo clavijero y trastes 1 a 5, donde van los dedos. */}
-            <svg viewBox="44 22 496 222" className="block w-full md:hidden" role="img" aria-label={label}>{art}</svg>
+            <svg viewBox={`44 22 ${mobileRight - 44} 222`} className="block w-full md:hidden" role="img" aria-label={label}>{art}</svg>
             <svg viewBox="0 0 1150 270" className="hidden w-full md:block" role="img" aria-label={label}>{art}</svg>
           </>
         ) : (
@@ -148,6 +191,7 @@ export function GuitarDiagram({ chord }: Props) {
           ))}
           {chord.frets.includes(0) && <span className="text-muted">○ al aire: suena sin pisarla</span>}
           {chord.frets.includes(-1) && <span className="text-muted">× no la toques</span>}
+          {barre && <span className="text-muted">▮ cejilla: el índice pisa varias cuerdas en el traste {barre.fret}</span>}
           <button onClick={() => getEngine().strum(chord.frets, 'D')} className={`${buttonClass.secondary} ml-auto`}>▶ Escuchar</button>
         </figcaption>
       )}

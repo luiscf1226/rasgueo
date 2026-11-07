@@ -79,10 +79,11 @@ function RootLayout() {
           <Link to="/" className="font-display text-xl font-extrabold">Rasgueo</Link>
           <div className="flex flex-wrap gap-4 text-sm font-semibold text-muted">
             <Link to="/plan" activeProps={{ className: 'text-ink' }}>Plan 2 semanas</Link>
+            <Link to="/tutoriales" activeProps={{ className: 'text-ink' }}>Tutoriales</Link>
             <Link to="/ruta" activeProps={{ className: 'text-ink' }}>Ruta</Link>
-            <Link to="/guitarra" activeProps={{ className: 'text-ink' }}>Guitarra</Link>
             <Link to="/canciones" activeProps={{ className: 'text-ink' }}>Canciones</Link>
-            <Link to="/afinador" activeProps={{ className: 'text-ink' }}>Afinador</Link>
+            <Link to="/acordes" activeProps={{ className: 'text-ink' }}>Acordes</Link>
+            <Link to="/herramientas" activeProps={{ className: 'text-ink' }}>Herramientas</Link>
             <Link to="/hoy" activeProps={{ className: 'text-ink' }}>Hoy</Link>
           </div>
           <div className="ml-auto flex items-center gap-3">
