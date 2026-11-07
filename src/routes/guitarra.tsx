@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { getEngine, type StrumDirection } from '~/audio/engine'
 import { noteMidi, noteName } from '~/audio/pitch'
@@ -7,14 +7,17 @@ import { PracticePanel } from '~/components/PracticePanel'
 import { CHORDS, isChordId, type ChordId } from '~/content/chords'
 import { findProgression } from '~/content/songs'
 
-type Search = { prog?: string; bpm?: number }
+type Search = { prog?: string; acordes?: string; bpm?: number }
 
 export const Route = createFileRoute('/guitarra')({
   validateSearch: (raw: Record<string, unknown>): Search => {
     const prog = typeof raw.prog === 'string' && findProgression(raw.prog) ? raw.prog : undefined
     const n = Number(raw.bpm)
     const bpm = Number.isFinite(n) ? Math.round(Math.min(120, Math.max(50, n))) : undefined
-    return { ...(prog && { prog }), ...(bpm && { bpm }) }
+    // `acordes=D,Bm,G`: progresión libre, para las canciones agregadas desde Claude.
+    const list = typeof raw.acordes === 'string' ? raw.acordes.split(',').filter(isChordId).slice(0, 32) : []
+    const acordes = !prog && list.length ? list.join(',') : undefined
+    return { ...(prog && { prog }), ...(acordes && { acordes }), ...(bpm && { bpm }) }
   },
   head: () => ({ meta: [{ title: 'Guitarra virtual · Rasgueo' }] }),
   component: Guitarra,
@@ -28,6 +31,10 @@ function Guitarra() {
   const [chordId, setChordId] = useState<ChordId>('D')
   const [readout, setReadout] = useState('Toca un traste o elige un acorde')
   const chord = CHORDS[chordId]
+  const custom = useMemo(
+    () => (search.acordes ? { id: 'custom', label: `Canción: ${search.acordes.replaceAll(',', ' – ')}`, chords: search.acordes.split(',') } : undefined),
+    [search.acordes],
+  )
 
   const strum = (id: ChordId, dir: StrumDirection) => getEngine().strum(CHORDS[id].frets, dir)
   const choose = (id: ChordId) => {
@@ -87,8 +94,10 @@ function Guitarra() {
       </div>
       <PracticePanel
         progression={search.prog}
+        custom={custom}
         bpm={search.bpm ?? 72}
-        onChange={({ progression, bpm }) => void navigate({ search: { prog: progression, bpm }, replace: true, resetScroll: false })}
+        onChange={({ progression, bpm }) =>
+          void navigate({ search: progression === 'custom' ? { acordes: search.acordes, bpm } : { prog: progression, bpm }, replace: true, resetScroll: false })}
         onChord={(id) => isChordId(id) && setChordId(id)}
       />
     </main>
