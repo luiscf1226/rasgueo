@@ -19,7 +19,7 @@ export const SONGS: readonly Song[] = [
   },
   {
     slug: 'cumpleanos-feliz', title: 'Cumpleaños feliz', artist: 'Tradicional', level: 1,
-    notes: 'Va en 3/4: cuenta 1-2-3 y da un rasgueo abajo por tiempo. Cuatro frases de dos acordes.',
+    notes: 'Va en 3/4: cuenta 1-2-3 y da un rasgueo abajo por tiempo. El practicador va en 4/4: úsalo solo para los cambios.',
     sections: [
       { name: 'Frases 1 y 2', chords: ['G', 'D', 'D', 'G'], progression: 'cumpleanos-1', verified: true },
       { name: 'Frases 3 y 4', chords: ['G', 'C', 'G', 'D', 'G'], progression: 'cumpleanos-2', verified: true },
@@ -28,7 +28,7 @@ export const SONGS: readonly Song[] = [
   {
     slug: 'perfect', title: 'Perfect', artist: 'Ed Sheeran', level: 2, capo: 1,
     chartUrl: 'https://tabs.ultimate-guitar.com/tab/ed-sheeran/perfect-chords-1956589',
-    notes: 'Va en 6/8: cuenta 1-2-3-4-5-6 con un rasgueo abajo en el 1 y en el 4 para empezar.',
+    notes: 'Va en 6/8: cuenta 1-2-3-4-5-6 con un rasgueo abajo en el 1 y en el 4 para empezar. El practicador va en 4/4: úsalo solo para los cambios.',
     sections: [
       { name: 'Estrofa', chords: ['G', 'Em', 'C', 'D'], progression: 'perfect-estrofa', verified: false },
       { name: 'Coro', chords: ['Em', 'C', 'G', 'D'], progression: 'perfect-coro', verified: false },

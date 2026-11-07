@@ -40,7 +40,7 @@ export const PLAN: readonly PlanDay[] = [
   {
     day: 4, title: 'Do: primera canción completa', newChords: ['C'],
     goal: 'Tocar “Cumpleaños feliz” completa, cantando, sin parar.',
-    steps: ['Cambios G ↔ D, un minuto', 'C y el cambio G ↔ C', 'Frases de “Cumpleaños feliz” a 60 bpm', '“Cumpleaños feliz” completa, dos veces'],
+    steps: ['Cambios G ↔ D, un minuto', 'C y el cambio G ↔ C', 'Cambios de “Cumpleaños feliz” en el practicador (va en 4/4: solo para los cambios)', '“Cumpleaños feliz” completa, dos veces'],
     exercise: { progression: 'cumpleanos-2', bpm: 60 },
     song: 'cumpleanos-feliz',
   },
@@ -54,14 +54,14 @@ export const PLAN: readonly PlanDay[] = [
   {
     day: 6, title: 'El patrón balada', newChords: [],
     goal: 'Patrón ↓ ↓↑ ↑↓↑ cuatro vueltas seguidas sobre G–D–Em–C.',
-    steps: ['Mano derecha sola: sube y baja sin parar, cuenta 1 y 2 y', 'Repasa los seis acordes, dos cambios cada uno', 'Patrón balada con G–D–Em–C a 60 bpm', 'Patrón balada sobre la estrofa de “Perfect”'],
+    steps: ['Mano derecha sola: sube y baja sin parar, cuenta 1 y 2 y', 'Repasa los seis acordes, dos cambios cada uno', 'Patrón balada con G–D–Em–C a 60 bpm', '“Perfect” va en 6/8: un golpe abajo en el 1 y en el 4, sin patrón balada'],
     exercise: { progression: 'nivel-2', bpm: 60 },
     song: 'perfect',
   },
   {
     day: 7, title: 'Perfect completa', newChords: [],
     goal: 'Estrofa y coro de “Perfect” sobre la grabación (capo 1).',
-    steps: ['Cambios Em ↔ C y C ↔ D, un minuto cada uno', 'Estrofa G–Em–C–D a 65 bpm', 'Coro Em–C–G–D a 65 bpm', '“Perfect” completa sobre la grabación; si te pierdes, sigue en el siguiente acorde'],
+    steps: ['Cambios Em ↔ C y C ↔ D, un minuto cada uno', 'Estrofa G–Em–C–D: cuenta 1 a 6, golpe abajo en el 1 y el 4', 'Cambios del coro Em–C–G–D en el practicador (4/4, solo para los cambios)', '“Perfect” completa sobre la grabación; si te pierdes, sigue en el siguiente acorde'],
     exercise: { progression: 'perfect-coro', bpm: 65 },
     song: 'perfect',
   },
