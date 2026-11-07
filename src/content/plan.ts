@@ -13,48 +13,57 @@ export type PlanDay = {
   song?: string
 }
 
+/** Lo que un principiante necesita antes del día 1. */
+export const BASICS = {
+  strings: 'Mi · La · Re · Sol · Si · Mi',
+  notes:
+    'No necesitas aprenderte las notas de todo el mástil para estas dos semanas. Solo los nombres de las 6 cuerdas (de la más gruesa a la más delgada) y los números de los dedos. Las notas de cada traste vienen después, en la ruta.',
+  reading:
+    'En la guitarra de cada día, el color y el número dicen qué dedo va; el lugar dice en qué cuerda y en qué traste. Pisa justo detrás del traste (la barra de metal), con la yema, sin tocar las cuerdas de al lado.',
+} as const
+
 /**
  * Plan corto para quien ya tiene guitarra: 14 días, 20 minutos diarios, de cero a tocar
  * canciones completas. Usa capo para que todo salga con acordes abiertos, sin cejilla.
  */
 export const PLAN: readonly PlanDay[] = [
   {
-    day: 1, title: 'Afinar, Mi menor y Sol', newChords: ['Em', 'G'],
-    goal: 'Guitarra afinada; Em y G suenan limpios en las seis cuerdas.',
-    steps: ['Afina con el afinador y toca cada cuerda al aire', 'Em y G: yemas detrás del traste, revisa cuerda por cuerda', 'Em–G con cuatro golpes abajo por compás a 50 bpm', 'Escucha “Perfect” y cuenta el pulso con el pie'],
-    exercise: { progression: 'em-g', bpm: 50 },
+    day: 1, title: 'Conoce tu guitarra y Mi menor', newChords: ['Em'],
+    goal: 'Afinas, nombras las 6 cuerdas sin mirar y Em suena limpio.',
+    steps: ['Lee “Lo básico”: partes de la guitarra, nombres de las cuerdas y números de los dedos', 'Postura de la mano izquierda; arma Em con los dedos 2 y 3 y revisa cuerda por cuerda', 'Em con cuatro golpes abajo por compás a 50 bpm', 'Afina con el afinador y escucha “Perfect” contando el pulso con el pie'],
+    exercise: { progression: 'em-solo', bpm: 50 },
   },
   {
-    day: 2, title: 'Re y el cambio Sol ↔ Re', newChords: ['D'],
-    goal: '15 cambios limpios entre G y D en un minuto.',
-    steps: ['Cuerdas al aire y cambios Em ↔ G', 'D: no toques las cuerdas 5 y 6', 'G–D con golpes abajo a 55 bpm', 'Toca Em–G sobre la estrofa de “Perfect” (capo 1)'],
-    exercise: { progression: 'g-d', bpm: 55 },
+    day: 2, title: 'Sol y el primer cambio', newChords: ['G'],
+    goal: '15 cambios limpios entre Em y G en un minuto.',
+    steps: ['Toca cada cuerda al aire diciendo su nombre, de la 6.ª a la 1.ª y de vuelta', 'G con los dedos 2, 1 y 3; cambios de un minuto Em ↔ G', 'Em–G con golpes abajo a 50 bpm', 'Toca Em–G sobre la estrofa de “Perfect” (capo 1)'],
+    exercise: { progression: 'em-g', bpm: 50 },
     song: 'perfect',
   },
   {
-    day: 3, title: 'La', newChords: ['A'],
-    goal: 'A sin cuerdas apagadas; 15 cambios D ↔ A.',
-    steps: ['Repasa Em, G y D, cinco veces cada uno', 'A: tres dedos en el traste 2, sin apagar la 1.ª', 'D–A con golpes abajo a 55 bpm', 'Escucha “Cumpleaños feliz” y canta contando 1-2-3'],
-    exercise: { progression: 'd-a', bpm: 55 },
+    day: 3, title: 'Re', newChords: ['D'],
+    goal: 'D sin tocar las cuerdas 5 y 6; 15 cambios G ↔ D.',
+    steps: ['Nombra las cuerdas sin mirar y repasa Em y G', 'D: un triángulo con los dedos 1, 2 y 3; rasguea solo de la 4.ª a la 1.ª', 'G–D con golpes abajo a 55 bpm', 'Escucha “Cumpleaños feliz” y canta contando 1-2-3'],
+    exercise: { progression: 'g-d', bpm: 55 },
   },
   {
     day: 4, title: 'Do: primera canción completa', newChords: ['C'],
     goal: 'Tocar “Cumpleaños feliz” completa, cantando, sin parar.',
-    steps: ['Cambios G ↔ D, un minuto', 'C y el cambio G ↔ C', 'Cambios de “Cumpleaños feliz” en el practicador (va en 4/4: solo para los cambios)', '“Cumpleaños feliz” completa, dos veces'],
+    steps: ['Cambios G ↔ D, un minuto', 'C con los dedos 3, 2 y 1 en escalera; cambio G ↔ C', 'Cambios de “Cumpleaños feliz” en el practicador (va en 4/4: solo para los cambios)', '“Cumpleaños feliz” completa, dos veces'],
     exercise: { progression: 'cumpleanos-2', bpm: 60 },
     song: 'cumpleanos-feliz',
   },
   {
-    day: 5, title: 'La menor y los cambios rápidos', newChords: ['Am'],
-    goal: '30 cambios G ↔ D en un minuto.',
-    steps: ['Cuerdas al aire con metrónomo', 'Am y el cambio C ↔ Am; usa dedos ancla', 'G–D–Em–C con golpes abajo a 65 bpm', '“Cumpleaños feliz” de memoria'],
-    exercise: { progression: 'g-d', bpm: 60 },
+    day: 5, title: 'La y los cambios rápidos', newChords: ['A'],
+    goal: 'A sin apagar la 1.ª cuerda; 30 cambios G ↔ D en un minuto.',
+    steps: ['Cuerdas al aire con metrónomo', 'A: dedos 1, 2 y 3 juntos en el traste 2; cambio D ↔ A', 'D–A con golpes abajo a 60 bpm', '“Cumpleaños feliz” de memoria'],
+    exercise: { progression: 'd-a', bpm: 60 },
     song: 'cumpleanos-feliz',
   },
   {
-    day: 6, title: 'El patrón balada', newChords: [],
+    day: 6, title: 'La menor y el patrón balada', newChords: ['Am'],
     goal: 'Patrón ↓ ↓↑ ↑↓↑ cuatro vueltas seguidas sobre G–D–Em–C.',
-    steps: ['Mano derecha sola: sube y baja sin parar, cuenta 1 y 2 y', 'Repasa los seis acordes, dos cambios cada uno', 'Patrón balada con G–D–Em–C a 60 bpm', '“Perfect” va en 6/8: un golpe abajo en el 1 y en el 4, sin patrón balada'],
+    steps: ['Mano derecha sola: sube y baja sin parar, cuenta 1 y 2 y', 'Am: desde C solo mueves el dedo 3; cambio C ↔ Am', 'Patrón balada con G–D–Em–C a 60 bpm', '“Perfect” va en 6/8: un golpe abajo en el 1 y en el 4, sin patrón balada'],
     exercise: { progression: 'nivel-2', bpm: 60 },
     song: 'perfect',
   },

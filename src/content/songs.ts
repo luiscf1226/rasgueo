@@ -74,6 +74,7 @@ export const PROGRESSIONS: readonly Progression[] = [
   { id: 'mi-ultimo-dia-intro', label: 'Mi último día · intro', chords: ['D', 'G', 'D', 'D'] },
   { id: 'pop-re', label: 'Ejercicio I–V–vi–IV en Re', chords: ['D', 'A', 'Bm', 'G'] },
   { id: 'nivel-2', label: 'Ejercicio nivel 2: G–D–Em–C', chords: ['G', 'D', 'Em', 'C'] },
+  { id: 'em-solo', label: 'Solo Em: golpes abajo', chords: ['Em'] },
   { id: 'em-g', label: 'Cambio Em ↔ G', chords: ['Em', 'G'] },
   { id: 'd-a', label: 'Cambio D ↔ A', chords: ['D', 'A'] },
   { id: 'c-am', label: 'Cambio C ↔ Am', chords: ['C', 'Am'] },

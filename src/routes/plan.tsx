@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { CHORDS } from '~/content/chords'
-import { PLAN, PLAN_MINUTES, type PlanDay } from '~/content/plan'
+import { getEngine } from '~/audio/engine'
+import { CHORDS, isChordId, type ChordId } from '~/content/chords'
+import { BASICS, PLAN, PLAN_MINUTES, type PlanDay } from '~/content/plan'
 import { findProgression, findSong } from '~/content/songs'
-import { ChordDiagram, ProgressBar, Tag, buttonClass } from '~/components/ui'
+import { FINGERS, GuitarDiagram } from '~/components/GuitarDiagram'
+import { ProgressBar, Tag, buttonClass } from '~/components/ui'
 import { isStringArray, readJson, writeJson } from '~/lib/local'
 import { usePractice } from '~/lib/practice'
 
@@ -56,6 +58,8 @@ function Plan() {
       ) : (
         <p className="rounded-lg bg-brass-soft px-4 py-3 font-semibold">¡Terminaste el plan! Sigue con la ruta completa o repite tus canciones favoritas.</p>
       )}
+
+      <Basics open={!done.length} />
 
       {[1, 2].map((week) => (
         <section key={week} className="grid gap-3" aria-label={`Semana ${week}`}>
@@ -118,9 +122,7 @@ function DayCard({ day, isDone, isToday, expanded, onExpand, onToggle }: {
               </li>
             ))}
           </ol>
-          {day.newChords.length > 0 && (
-            <div className="flex flex-wrap gap-2" aria-label="Acordes nuevos">{day.newChords.map((id) => <ChordDiagram key={id} chord={CHORDS[id]} />)}</div>
-          )}
+          <DayChords day={day} />
           <div className="flex flex-wrap gap-3">
             <Link to="/guitarra" search={{ prog: day.exercise.progression, bpm: day.exercise.bpm }} className={buttonClass.secondary}>
               Practicar {prog?.label ?? 'la progresión'} a {day.exercise.bpm} bpm
@@ -135,5 +137,72 @@ function DayCard({ day, isDone, isToday, expanded, onExpand, onToggle }: {
         </div>
       )}
     </li>
+  )
+}
+
+/** Partes de la guitarra, cuerdas y dedos: lo que hace falta antes del día 1. */
+function Basics({ open }: { open: boolean }) {
+  return (
+    <details open={open} className="group grid gap-4 rounded-lg border border-line bg-surface p-4">
+      <summary className="cursor-pointer font-display text-2xl font-bold">Lo básico antes de empezar</summary>
+      <div className="mt-4 grid gap-5">
+        <GuitarDiagram />
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid content-start gap-2">
+            <h3 className="font-display text-lg font-bold">Las 6 cuerdas</h3>
+            <p className="text-sm text-muted">De la más gruesa (6.ª) a la más delgada (1.ª): <b className="text-ink">{BASICS.strings}</b>. Tócalas y dilas en voz alta.</p>
+            <div className="flex flex-wrap gap-1.5">
+              {['Mi', 'La', 'Re', 'Sol', 'Si', 'Mi'].map((name, i) => (
+                <button key={i} onClick={() => getEngine().pluck(i, 0)} className={`${buttonClass.secondary} px-3 py-1.5`}>
+                  {6 - i} · {name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid content-start gap-2">
+            <h3 className="font-display text-lg font-bold">Los dedos de la mano izquierda</h3>
+            <p className="text-sm text-muted">Cada dedo tiene un número. El pulgar va detrás del mástil y no se numera.</p>
+            <ul className="grid gap-1.5 text-sm">
+              {FINGERS.map((f) => (
+                <li key={f.n} className="flex items-center gap-2">
+                  <span className="grid size-6 place-items-center rounded-full font-mono text-xs font-bold text-white" style={{ background: f.color }}>{f.n}</span>
+                  {f.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid content-start gap-2">
+            <h3 className="font-display text-lg font-bold">¿Me aprendo las notas?</h3>
+            <p className="text-sm text-muted">{BASICS.notes}</p>
+            <p className="text-sm text-muted">{BASICS.reading}</p>
+          </div>
+        </div>
+      </div>
+    </details>
+  )
+}
+
+/** Guitarra completa con los acordes del día: primero los nuevos, luego los que se repasan. */
+function DayChords({ day }: { day: PlanDay }) {
+  const used = findProgression(day.exercise.progression)?.chords.filter(isChordId) ?? []
+  const chords: ChordId[] = [...new Set<ChordId>([...day.newChords, ...used])]
+  const [selected, setSelected] = useState<ChordId>(chords[0] ?? 'Em')
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acordes del día">
+        <span className="text-sm font-semibold">Dónde van los dedos:</span>
+        {chords.map((id) => (
+          <button
+            key={id}
+            aria-pressed={id === selected}
+            onClick={() => setSelected(id)}
+            className="rounded-lg border-[1.5px] border-line px-3 py-1 font-display font-bold aria-pressed:border-brass aria-pressed:bg-brass-soft"
+          >
+            {id}{day.newChords.includes(id) ? ' · nuevo' : ''}
+          </button>
+        ))}
+      </div>
+      <GuitarDiagram chord={CHORDS[selected]} />
+    </div>
   )
 }
