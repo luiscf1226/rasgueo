@@ -1,14 +1,18 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS } from '~/content/levels'
+import { CHORDS } from '~/content/chords'
+import { LEVELS, TOTAL_LESSONS } from '~/content/levels'
+import { SONGS } from '~/content/songs'
+import { TUTORIALS } from '~/content/tutorials'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
   const stats = [
-    [LEVELS.length, 'niveles'],
+    [TUTORIALS.length, 'tutoriales'],
     [TOTAL_LESSONS, 'lecciones'],
-    [CHORD_NAMES_IN_ROUTE.length, 'acordes'],
-    [16, 'semanas'],
+    [Object.keys(CHORDS).length, 'acordes'],
+    [SONGS.length, 'canciones'],
+    [LEVELS.length, 'niveles'],
   ] as const
   return (
     <main className="wrap py-14">
@@ -20,6 +24,7 @@ function Home() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/plan" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Ya tengo guitarra: plan de 2 semanas</Link>
+        <Link to="/tutoriales" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Tutoriales: de principiante a pro</Link>
         <Link to="/ruta" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Empezar nivel 0</Link>
         <Link to="/guitarra" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Probar la guitarra virtual</Link>
         <Link to="/hoy" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Práctica de hoy</Link>

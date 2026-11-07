@@ -10,6 +10,8 @@ export type Chord = {
   /** Dedo por cuerda (0 = al aire o sin tocar). */
   fingers: Frets
   variant?: 'facil' | 'cejilla'
+  /** Familia para la biblioteca de acordes. */
+  family?: 'mayor' | 'menor' | 'septima' | 'color' | 'cejilla' | 'potencia'
 }
 
 /** Ejercicio que abre el practicador con una progresión y una velocidad. */
@@ -70,3 +72,9 @@ export type Song = {
   /** Agregada desde Claude por el servidor MCP (vive en Convex, no en el código). */
   fromClaude?: boolean
 }
+
+/** Nota suelta en el mástil (escalas, ejercicios). `s`: 0 = 6.ª cuerda. */
+export type NotePos = { s: number; f: number; label?: string; finger?: number; root?: boolean }
+
+/** Nota de una tablatura: cuerda 1 (Mi aguda) a 6, traste y técnica opcional. */
+export type TabNote = { s: 1 | 2 | 3 | 4 | 5 | 6; f: number; tech?: 'h' | 'p' | '/' | 'b' }
