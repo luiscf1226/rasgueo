@@ -84,7 +84,7 @@ function Hoy() {
   const level = next?.level ?? LEVELS[LEVELS.length - 1]!
   const exercise = currentExercise(done)
   const chordLevel = [...LEVELS].slice(0, level.number + 1).reverse().find((l) => l.newChords.length) ?? LEVELS[1]!
-  const song = SONGS.find((s) => s.level >= Math.max(4, level.number)) ?? SONGS[0]!
+  const song = SONGS.find((s) => (s.level ?? 0) >= Math.max(4, level.number)) ?? SONGS[0]!
   const total = BLOCKS.reduce((n, b) => n + b.minutes, 0)
   const doneMinutes = BLOCKS.filter((b) => finished.includes(b.kind)).reduce((n, b) => n + b.minutes, 0)
 

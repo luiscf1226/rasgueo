@@ -40,12 +40,25 @@ export type Level = {
 
 export type Progression = { id: string; label: string; chords: readonly string[] }
 
-export type SongSection = { name: string; chords: readonly string[]; progression: string; verified: boolean }
+export type SongSection = {
+  name: string
+  chords: readonly string[]
+  /** Progresión del practicador. Las canciones agregadas desde Claude no tienen; se practican con `?acordes=`. */
+  progression?: string
+  verified: boolean
+}
 
 export type Song = {
   slug: string
   title: string
-  level: number
+  artist: string
+  /** Nivel de la ruta desde el que se puede tocar. */
+  level?: number
+  /** Traste del capo; los acordes son las formas que se tocan con el capo puesto. */
+  capo?: number
   sections: readonly SongSection[]
-  chartUrl: string
+  chartUrl?: string
+  notes?: string
+  /** Agregada desde Claude por el servidor MCP (vive en Convex, no en el código). */
+  fromClaude?: boolean
 }

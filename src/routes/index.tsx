@@ -19,7 +19,8 @@ function Home() {
         Lecciones cortas en español, ejercicios con metrónomo y una ruta que termina en canciones de Tercer Cielo.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link to="/ruta" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Empezar nivel 0</Link>
+        <Link to="/plan" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Ya tengo guitarra: plan de 2 semanas</Link>
+        <Link to="/ruta" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Empezar nivel 0</Link>
         <Link to="/guitarra" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Probar la guitarra virtual</Link>
         <Link to="/hoy" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Práctica de hoy</Link>
       </div>

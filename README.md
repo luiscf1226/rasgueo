@@ -45,12 +45,12 @@ Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/routes/` | `/`, `/ruta`, `/ruta/$nivel`, `/leccion/$id`, `/guitarra`, `/canciones`, `/canciones/$slug`, `/afinador`, `/hoy`, `/entrar`, `/perfil` (con sesión) |
-| `src/content/` | Niveles, lecciones, acordes y canciones (sin letras) |
+| `src/routes/` | `/`, `/plan` (2 semanas con guitarra), `/ruta`, `/ruta/$nivel`, `/leccion/$id`, `/guitarra`, `/canciones`, `/canciones/$slug`, `/afinador`, `/hoy`, `/entrar`, `/perfil` (con sesión) |
+| `src/content/` | Niveles, lecciones, plan de 2 semanas, acordes y canciones (sin letras) |
 | `src/audio/` | Motor de guitarra, practicador, afinador y cálculo de notas |
 | `src/lib/` | Sesión, progreso, hitos, modo y práctica (Convex con sesión, navegador sin ella) |
-| `convex/` | Esquema, usuarios, progreso, práctica, grabaciones y métricas |
+| `convex/` | Esquema, usuarios, progreso, práctica, grabaciones, métricas y servidor MCP de canciones (`http.ts`) |
 
 Métricas de la beta: `npx convex run analytics:metrics`.
 
-Deploy a producción: [`docs/deploy.md`](docs/deploy.md).
+Deploy a producción: [`docs/deploy.md`](docs/deploy.md). Agregar canciones desde Claude: [`docs/mcp.md`](docs/mcp.md).

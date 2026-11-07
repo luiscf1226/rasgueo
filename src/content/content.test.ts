@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CHORDS, isChordId } from './chords'
 import { ALL_LESSONS, CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS, currentExercise, nextLesson } from './levels'
-import { PROGRESSIONS, SONGS, findProgression } from './songs'
+import { PLAN, PLAN_MINUTES } from './plan'
+import { PROGRESSIONS, SONGS, findProgression, findSong } from './songs'
 import { VIDEOS } from './videos'
 
 describe('contenido', () => {
@@ -45,7 +46,7 @@ describe('contenido', () => {
   })
 
   it('cada ejercicio y cada sección apunta a una progresión que existe', () => {
-    const refs = [...ALL_LESSONS.flatMap((l) => (l.exercise ? [l.exercise.progression] : [])), ...SONGS.flatMap((s) => s.sections.map((x) => x.progression))]
+    const refs = [...ALL_LESSONS.flatMap((l) => (l.exercise ? [l.exercise.progression] : [])), ...SONGS.flatMap((s) => s.sections.flatMap((x) => (x.progression ? [x.progression] : [])))]
     for (const id of refs) expect(findProgression(id), id).toBeDefined()
   })
 
@@ -56,5 +57,27 @@ describe('contenido', () => {
     expect(nextLesson(hasta)?.id).toBe('n1-2')
     expect(currentExercise(hasta)).toEqual({ progression: 'd-a', bpm: 50 })
     expect(nextLesson(new Set(ALL_LESSONS.map((l) => l.id)))).toBeUndefined()
+  })
+
+  it('cada canción del catálogo tiene progresión en todas sus secciones y slug único', () => {
+    for (const s of SONGS) for (const x of s.sections) expect(x.progression, `${s.slug} · ${x.name}`).toBeDefined()
+    expect(new Set(SONGS.map((s) => s.slug)).size).toBe(SONGS.length)
+  })
+
+  it('el plan dura 14 días de 20 minutos y solo apunta a progresiones y canciones que existen', () => {
+    expect(PLAN.map((d) => d.day)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1))
+    expect(PLAN_MINUTES.reduce((a, b) => a + b, 0)).toBe(20)
+    for (const d of PLAN) {
+      expect(findProgression(d.exercise.progression), `día ${d.day}`).toBeDefined()
+      if (d.song) expect(findSong(d.song), `día ${d.day}`).toBeDefined()
+    }
+  })
+
+  it('el plan enseña cada acorde antes de usarlo', () => {
+    const known = new Set<string>()
+    for (const d of PLAN) {
+      d.newChords.forEach((c) => known.add(c))
+      for (const c of findProgression(d.exercise.progression)!.chords) expect(known.has(c), `día ${d.day}: ${c}`).toBe(true)
+    }
   })
 })

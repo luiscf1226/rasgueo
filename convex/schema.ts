@@ -50,6 +50,18 @@ export default defineSchema({
     .index('by_name', ['name'])
     .index('by_user', ['userId']),
 
+  // Canciones agregadas desde Claude por el servidor MCP (convex/http.ts). Solo acordes, sin letras.
+  songs: defineTable({
+    slug: v.string(),
+    title: v.string(),
+    artist: v.string(),
+    capo: v.optional(v.number()),
+    level: v.optional(v.number()),
+    sections: v.array(v.object({ name: v.string(), chords: v.array(v.string()) })),
+    chartUrl: v.optional(v.string()),
+    notes: v.optional(v.string()),
+  }).index('by_slug', ['slug']),
+
   recordings: defineTable({
     userId: v.id('users'),
     levelId: v.string(),

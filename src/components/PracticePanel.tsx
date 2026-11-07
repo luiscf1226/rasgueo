@@ -3,6 +3,7 @@ import { getEngine } from '~/audio/engine'
 import { BALLAD, COUNTS, Practicer, type Tick } from '~/audio/practicer'
 import { CHORDS, isChordId } from '~/content/chords'
 import { PROGRESSIONS } from '~/content/songs'
+import type { Progression } from '~/content/types'
 
 const framesOf = (chords: readonly string[]) => chords.filter(isChordId).map((id) => CHORDS[id].frets)
 
@@ -15,10 +16,13 @@ type Props = {
   onChord?: (id: string) => void
   /** Oculta el selector de progresión (cuando la página ya la fija). */
   fixed?: boolean
+  /** Progresión que no está en el catálogo; se agrega al selector y empieza elegida. */
+  custom?: Progression
 }
 
-export function PracticePanel({ progression, bpm: initialBpm = 72, onChange, onChord, fixed }: Props) {
-  const [progId, setProgId] = useState(progression ?? PROGRESSIONS[0]!.id)
+export function PracticePanel({ progression, bpm: initialBpm = 72, onChange, onChord, fixed, custom }: Props) {
+  const options = custom ? [custom, ...PROGRESSIONS] : PROGRESSIONS
+  const [progId, setProgId] = useState(progression ?? custom?.id ?? PROGRESSIONS[0]!.id)
   const [bpm, setBpm] = useState(initialBpm)
   useEffect(() => {
     if (progression) setProgId(progression)
@@ -27,7 +31,7 @@ export function PracticePanel({ progression, bpm: initialBpm = 72, onChange, onC
   const [metronome, setMetronome] = useState(true)
   const [tick, setTick] = useState<Tick | null>(null)
   const practicer = useRef<Practicer | null>(null)
-  const prog = PROGRESSIONS.find((p) => p.id === progId) ?? PROGRESSIONS[0]!
+  const prog = options.find((p) => p.id === progId) ?? options[0]!
   const chordsRef = useRef(prog.chords)
   chordsRef.current = prog.chords
   const onChordRef = useRef(onChord)
@@ -67,7 +71,7 @@ export function PracticePanel({ progression, bpm: initialBpm = 72, onChange, onC
         <label className="grid gap-1.5 text-sm font-semibold" htmlFor="prog">
           Progresión
           <select id="prog" value={progId} disabled={fixed} onChange={(e) => { setProgId(e.target.value); onChange?.({ progression: e.target.value, bpm }) }} className="rounded-lg border border-line bg-surface p-2 font-normal">
-            {PROGRESSIONS.map((p) => (
+            {options.map((p) => (
               <option key={p.id} value={p.id}>{p.label}</option>
             ))}
           </select>
