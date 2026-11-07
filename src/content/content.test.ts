@@ -3,6 +3,7 @@ import { CHORDS, isChordId } from './chords'
 import { ALL_LESSONS, CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS, currentExercise, nextLesson } from './levels'
 import { PLAN, PLAN_MINUTES } from './plan'
 import { PROGRESSIONS, SONGS, findProgression, findSong } from './songs'
+import { blockStarts, songTimeline } from './timeline'
 import { VIDEOS } from './videos'
 
 describe('contenido', () => {
@@ -59,9 +60,23 @@ describe('contenido', () => {
     expect(nextLesson(new Set(ALL_LESSONS.map((l) => l.id)))).toBeUndefined()
   })
 
-  it('cada canción del catálogo tiene progresión en todas sus secciones y slug único', () => {
-    for (const s of SONGS) for (const x of s.sections) expect(x.progression, `${s.slug} · ${x.name}`).toBeDefined()
+  it('cada canción del catálogo tiene slug único y su forma solo nombra secciones que existen', () => {
     expect(new Set(SONGS.map((s) => s.slug)).size).toBe(SONGS.length)
+    for (const song of SONGS) {
+      const names = new Set(song.sections.map((x) => x.name))
+      expect(names.size, song.slug).toBe(song.sections.length)
+      for (const name of song.form ?? []) expect(names.has(name), `${song.slug}: ${name}`).toBe(true)
+    }
+  })
+
+  it('el paso a paso recorre la forma con repeticiones, un compás por acorde', () => {
+    const steps = songTimeline(findSong('amor-real')!)
+    // Intro x2 (8) + Estrofa x2 (8) + Coro (7) + Estrofa 2 x2 (8) + Coro (7) + Puente (4) + Coro (7) + Final (1)
+    expect(steps).toHaveLength(50)
+    expect(steps[0]).toMatchObject({ section: 'Intro', pass: 1, passes: 2, chord: 'Em' })
+    const coros = blockStarts(steps).filter((b) => b.section === 'Coro')
+    expect(coros.map((b) => b.occurrence)).toEqual([1, 2, 3])
+    expect(songTimeline(findSong('cumpleanos-feliz')!).map((s) => s.chord)).toEqual(['G', 'D', 'D', 'G', 'G', 'C', 'G', 'D', 'G'])
   })
 
   it('el plan dura 14 días de 20 minutos y solo apunta a progresiones y canciones que existen', () => {

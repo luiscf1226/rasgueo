@@ -46,6 +46,10 @@ export type SongSection = {
   /** Progresión del practicador. Las canciones agregadas desde Claude no tienen; se practican con `?acordes=`. */
   progression?: string
   verified: boolean
+  /** Veces seguidas que se toca la sección cada vez que aparece (1 si falta). */
+  repeat?: number
+  /** Letra solo para canciones de dominio público; las demás no llevan letra (issue #21). */
+  lyric?: string
 }
 
 export type Song = {
@@ -57,6 +61,10 @@ export type Song = {
   /** Traste del capo; los acordes son las formas que se tocan con el capo puesto. */
   capo?: number
   sections: readonly SongSection[]
+  /** Orden en que suenan las secciones, por nombre. Sin él se tocan una vez cada una, en orden. */
+  form?: readonly string[]
+  /** Tiempos por compás: 4 (4/4), 3 (3/4) o 6 (6/8, en corcheas). */
+  meter?: 3 | 4 | 6
   chartUrl?: string
   notes?: string
   /** Agregada desde Claude por el servidor MCP (vive en Convex, no en el código). */

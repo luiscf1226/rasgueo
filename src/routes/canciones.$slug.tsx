@@ -4,8 +4,9 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { api } from '../../convex/_generated/api'
 import { CHORDS, isChordId } from '~/content/chords'
 import { LEVELS } from '~/content/levels'
-import { findProgression, findSong } from '~/content/songs'
+import { findSong } from '~/content/songs'
 import type { Song } from '~/content/types'
+import { SongSteps } from '~/components/SongSteps'
 import { ChordDiagram, Tag, buttonClass } from '~/components/ui'
 
 const claudeSong = (slug: string) => convexQuery(api.songs.bySlug, { slug })
@@ -39,26 +40,31 @@ function Cancion() {
         <p className="text-muted">{song.artist}</p>
       </div>
       <p className="text-muted">
-        Toca sobre la grabación oficial. Practica cada parte a velocidad lenta en el practicador y sube hasta el tempo de la grabación.
+        Sigue la canción paso a paso: cada recuadro es un compás. Empieza lento con el metrónomo y, cuando no te trabes, tócala sobre la grabación oficial.
       </p>
       {song.notes && <p className="border-l-[3px] border-brass bg-brass-soft px-3 py-2 text-sm">{song.notes}</p>}
 
-      <ol className="grid gap-3" aria-label="Mapa de la canción">
+      <SongSteps song={song} />
+
+      <h2 className="font-display text-2xl font-bold">Las partes</h2>
+      <ol className="grid gap-3" aria-label="Partes de la canción">
         {song.sections.map((section) => {
-          const prog = section.progression ? findProgression(section.progression) : undefined
+          const times = (song.form ?? []).filter((n) => n === section.name).length
           return (
             <li key={section.name} className="grid gap-3 rounded-lg border border-line bg-surface p-4">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-xl font-bold">{section.name}</h2>
-                <span className="font-mono">{section.chords.join(' – ')}</span>
+                <h3 className="font-display text-xl font-bold">{section.name}</h3>
+                <span className="font-mono">{section.chords.join(' – ')}{section.repeat ? ` ×${section.repeat}` : ''}</span>
+                {times > 1 && <span className="text-sm text-muted">suena {times} veces</span>}
                 {!section.verified && <Tag tone="sky">Por verificar</Tag>}
               </div>
+              {section.lyric && <p className="font-semibold">“{section.lyric}”</p>}
               <div className="flex flex-wrap gap-2">
                 {[...new Set(section.chords)].filter(isChordId).map((id) => <ChordDiagram key={id} chord={CHORDS[id]} />)}
               </div>
               <Link
                 to="/guitarra"
-                search={prog ? { prog: prog.id, bpm: 60 } : { acordes: section.chords.join(','), bpm: 60 }}
+                search={{ acordes: section.chords.join(','), bpm: 60 }}
                 className={`${buttonClass.secondary} justify-self-start`}
               >
                 Practicar {section.name.toLowerCase()} a 60 bpm
