@@ -91,10 +91,15 @@ function useSequence(notes: readonly { s: number; f: number }[], bpm: number) {
     const engine = getEngine()
     const t0 = engine.ctx.currentTime + 0.1
     const step = 60 / bpm / 2
+    // Cada nota se programa poco antes de sonar: así Detener corta también el audio pendiente.
     notes.forEach((n, k) => {
       const when = t0 + k * step
-      engine.pluck(n.s, n.f, when, 0.75)
-      timers.current.push(setTimeout(() => setActive(k), (when - engine.ctx.currentTime) * 1000))
+      timers.current.push(
+        setTimeout(() => {
+          engine.pluck(n.s, n.f, when, 0.75)
+          setActive(k)
+        }, Math.max(0, (when - engine.ctx.currentTime) * 1000 - 50)),
+      )
     })
     timers.current.push(setTimeout(() => setActive(null), (t0 + notes.length * step - engine.ctx.currentTime) * 1000 + 300))
   }

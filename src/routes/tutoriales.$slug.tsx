@@ -33,7 +33,7 @@ function Tutorial() {
         <p className="text-lg text-muted">{t.summary}</p>
       </div>
       <p className="border-l-[3px] border-brass bg-brass-soft px-3 py-2 text-sm"><b className="block font-mono text-[11px] tracking-wider text-brass uppercase">Meta</b>{t.goal}</p>
-      {t.blocks.map((b, k) => <BlockView key={k} block={b} />)}
+      {t.blocks.map((b, k) => <BlockView key={`${t.slug}-${k}`} block={b} />)}
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
         <button onClick={() => toggle(t.slug, !isDone)} aria-pressed={isDone} className={isDone ? buttonClass.secondary : buttonClass.primary}>
           {isDone ? '✓ Completado' : 'Marcar como completado'}

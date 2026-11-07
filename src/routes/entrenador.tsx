@@ -39,7 +39,10 @@ function Entrenador() {
   const [score, setScore] = useState({ ok: 0, total: 0, streak: 0 })
   const [best, setBest] = useState(0)
   useEffect(() => setBest(readJson(BEST_KEY, 0, (v): v is number => typeof v === 'number')), [])
-  useEffect(() => setQ(randomQuestion(mode, naturals)), [mode, naturals])
+  useEffect(() => {
+    setAnswer(null)
+    setQ(randomQuestion(mode, naturals))
+  }, [mode, naturals])
 
   const choose = (pc: number) => {
     if (answer) return
