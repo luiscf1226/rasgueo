@@ -129,26 +129,55 @@ function triad(root: number, quality: Quality): { shape: Chord; simplified?: str
   return { shape: triad(root, simpler).shape, simplified: `${SHARP[root]}${simpler}` }
 }
 
+/** Una digitación es tocable si cada dedo pisa un solo traste y los dedos van en orden de traste. */
+export function playableFingers(frets: readonly number[], fingers: readonly number[]) {
+  const at = new Map<number, number>()
+  for (let i = 0; i < 6; i++) {
+    const f = frets[i]!
+    const n = fingers[i]!
+    if (f <= 0) continue
+    if (n < 1 || n > 4 || (at.has(n) && at.get(n) !== f)) return false
+    at.set(n, f)
+  }
+  const used = [...at].sort((x, y) => x[0] - y[0])
+  return used.every(([, f], k) => k === 0 || f >= used[k - 1]![1])
+}
+
+/** Dedos para una forma sin cejilla: uno por nota, del traste más bajo al más alto. */
+function fingersFor(frets: readonly number[]): number[] | null {
+  const notes = frets.flatMap((f, i) => (f > 0 ? [{ i, f }] : [])).sort((x, y) => x.f - y.f || x.i - y.i)
+  if (notes.length > 4) return null
+  const fingers = frets.map(() => 0)
+  notes.forEach((n, k) => (fingers[n.i] = k + 1))
+  return fingers
+}
+
 /** Pone el bajo de un acorde con barra en la 6.ª o la 5.ª cuerda, si cabe en la mano. */
 function withBass(shape: Chord, bass: number): { frets: number[]; fingers: number[] } | null {
-  const frets = [...shape.frets]
-  const fingers = [...shape.fingers]
-  const fretted = frets.filter((f) => f > 0)
+  const fretted = shape.frets.filter((f) => f > 0)
   const low = fretted.length ? Math.min(...fretted) : 1
   const reachable = (f: number) => f === 0 || (f >= low - 1 && f <= low + 3)
-  const freeFinger = () => [4, 3, 2, 1].find((n) => !fingers.includes(n)) ?? 4
+  const barre = shape.fingers.filter((n) => n === 1).length > 1
   for (const [string, open] of [[0, 4], [1, 9]] as const) {
     const f = mod12(bass - open)
     if (!reachable(f)) continue
-    for (let s = 0; s < string; s++) {
-      frets[s] = -1
+    const frets = [...shape.frets]
+    let fingers = [...shape.fingers]
+    for (let s = 0; s <= string; s++) {
+      frets[s] = s === string ? f : -1
       fingers[s] = 0
     }
-    if (frets[string] !== f) {
-      frets[string] = f
-      fingers[string] = f === 0 ? 0 : freeFinger()
+    if (barre) {
+      // Con cejilla se respeta la forma y el bajo usa un dedo libre.
+      const free = [1, 2, 3, 4].find((n) => !fingers.includes(n))
+      if (f > 0 && free === undefined) return null
+      if (f > 0) fingers[string] = free!
+    } else {
+      const fresh = fingersFor(frets)
+      if (!fresh) return null
+      fingers = fresh
     }
-    return { frets, fingers }
+    return playableFingers(frets, fingers) ? { frets, fingers } : null
   }
   return null
 }
@@ -220,15 +249,19 @@ export function layoutChordLine(tokens: readonly Token[], rename: (c: ParsedChor
   const out: { col: number; text: string; chord?: ParsedChord }[] = []
   let col = 0
   let end = 0
+  let prevChord = false
   for (const t of tokens) {
     if (!t.text.trim()) {
       col += t.text.length
       continue
     }
     const text = t.chord ? rename(t.chord) : t.text
-    const at = out.length && end >= col ? end + 1 : Math.max(col, end)
+    // Se empuja solo si se encima, o si dos acordes quedarían pegados (las barras sí pueden ir pegadas).
+    const touches = end === col && prevChord && t.chord
+    const at = out.length && (end > col || touches) ? end + 1 : Math.max(col, end)
     out.push({ col: at, text, ...(t.chord && { chord: t.chord }) })
     end = at + text.length
+    prevChord = Boolean(t.chord)
     col += t.text.length
   }
   return out

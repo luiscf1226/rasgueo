@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chordName, chordsIn, classifyLine, layoutChordLine, parseAsciiTab, parseChord, shapeFor, suggestCapo, transpose } from './chordText'
+import { chordName, chordsIn, classifyLine, layoutChordLine, parseAsciiTab, parseChord, playableFingers, shapeFor, suggestCapo, transpose } from './chordText'
 
 const names = (...xs: string[]) => xs.map((x) => parseChord(x)!)
 
@@ -53,6 +53,19 @@ describe('lector de cifrados', () => {
     expect(shapeFor(parseChord('C/G')!).frets).toEqual([3, 3, 2, 0, 1, 0])
     expect(shapeFor(parseChord('G/B')!).frets).toEqual([-1, 2, 0, 0, 0, 3])
     expect(shapeFor(parseChord('Am/G')!).frets).toEqual([3, 0, 2, 2, 1, 0])
+    // S3: simplificado y sin bajo a la vez
+    const both = shapeFor(parseChord('Bmaj9/D#')!)
+    expect(both.simplified).toBeDefined()
+    expect(both.bassOmitted).toBe(true)
+  })
+
+  it('nunca enseña digitaciones imposibles al agregar el bajo', () => {
+    // S9
+    for (const name of ['C7/Bb', 'Cdim/Eb', 'D/F#', 'C/G', 'Am/G', 'G/B', 'F/C', 'Em/D', 'A/C#', 'Bm/A', 'C/E', 'G/F#']) {
+      const s = shapeFor(parseChord(name)!)
+      expect(playableFingers(s.frets, s.fingers), name).toBe(true)
+      for (let i = 0; i < 6; i++) expect(s.frets[i]! > 0, `${name} cuerda ${6 - i}`).toBe(s.fingers[i]! > 0)
+    }
   })
 
   it('reconoce barras de compás pegadas a los acordes', () => {
@@ -69,6 +82,9 @@ describe('lector de cifrados', () => {
     expect(up.map((p) => [p.col, p.text])).toEqual([[0, 'Ab'], [8, 'Eb'], [16, 'Fm'], [25, 'C#']])
     const tight = layoutChordLine(classifyLine('G D').tokens, (c) => chordName(transpose(c, 1)))
     expect(tight.map((p) => [p.col, p.text])).toEqual([[0, 'Ab'], [3, 'Eb']])
+    // S5: las barras pegadas no mueven los acordes
+    const bars = layoutChordLine(classifyLine('|G       |D       |Em       |C |').tokens, chordName)
+    expect(bars.filter((p) => p.chord).map((p) => p.col)).toEqual([1, 10, 19, 29])
   })
 
   it('sugiere el capo que deja todos los acordes abiertos', () => {

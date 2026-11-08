@@ -218,11 +218,12 @@ function Sheet({ song, onChange }: { song: Saved; onChange: (patch: Partial<Save
             chord={shapeFor(sel)}
             capo={song.capo}
             note={
-              shapeFor(sel).simplified
-                ? `${chordName(sel)} se toca aquí como ${shapeFor(sel).simplified}, que tiene sus notas principales.`
-                : shapeFor(sel).bassOmitted
-                  ? `El bajo ${chordName(sel).split('/')[1]} no cabe en esta forma: tócalo en la 6.ª o 5.ª cuerda o déjalo.`
-                  : undefined
+              [
+                shapeFor(sel).simplified && `${chordName(sel)} se toca aquí como ${shapeFor(sel).simplified}, que tiene sus notas principales.`,
+                shapeFor(sel).bassOmitted && `El bajo ${chordName(sel).split('/')[1]} no cabe en esta forma: tócalo en la 6.ª o 5.ª cuerda o déjalo.`,
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
             }
           />
           {song.capo > 0 && <p className="text-sm text-muted">Pon el capo en el traste {song.capo}. Los acordes de arriba son las formas que tocas con el capo puesto.</p>}
