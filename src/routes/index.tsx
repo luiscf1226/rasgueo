@@ -24,6 +24,8 @@ function Home() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/plan" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Ya tengo guitarra: plan de 2 semanas</Link>
+        <Link to="/plan-experto" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Plan experto: 12 meses</Link>
+        <Link to="/leer" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Toca cualquier canción</Link>
         <Link to="/tutoriales" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Tutoriales: de principiante a pro</Link>
         <Link to="/ruta" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Empezar nivel 0</Link>
         <Link to="/guitarra" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Probar la guitarra virtual</Link>

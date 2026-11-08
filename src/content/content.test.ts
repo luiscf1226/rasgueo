@@ -4,6 +4,7 @@ import { ALL_LESSONS, CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS, currentExerci
 import { PLAN, PLAN_MINUTES } from './plan'
 import { PROGRESSIONS, SONGS, findProgression, findSong } from './songs'
 import { blockStarts, songTimeline } from './timeline'
+import { findTutorial } from './tutorials'
 import { VIDEOS } from './videos'
 
 describe('contenido', () => {
@@ -85,6 +86,7 @@ describe('contenido', () => {
     for (const d of PLAN) {
       expect(findProgression(d.exercise.progression), `día ${d.day}`).toBeDefined()
       if (d.song) expect(findSong(d.song), `día ${d.day}`).toBeDefined()
+      if (d.tutorial) expect(findTutorial(d.tutorial), `día ${d.day}`).toBeDefined()
     }
   })
 

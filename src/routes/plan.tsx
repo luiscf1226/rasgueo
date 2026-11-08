@@ -132,6 +132,10 @@ function DayCard({ day, isDone, isToday, expanded, onExpand, onToggle }: {
                 Abrir “{song.title}”{song.capo ? ` · capo ${song.capo}` : ''}
               </Link>
             )}
+            {day.tutorial && (
+              <Link to="/tutoriales/$slug" params={{ slug: day.tutorial }} className={buttonClass.secondary}>Tutorial →</Link>
+            )}
+            {day.reader && <Link to="/leer" className={buttonClass.secondary}>Abrir el lector</Link>}
             <Link to="/afinador" className={buttonClass.secondary}>Afinador</Link>
           </div>
         </div>

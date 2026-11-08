@@ -31,3 +31,12 @@ describe('tutoriales', () => {
     for (const c of Object.values(CHORDS)) expect(Math.max(...c.frets), c.id).toBeLessThanOrEqual(14)
   })
 })
+
+describe('plan experto', () => {
+  it('tiene 12 meses y solo enlaza tutoriales que existen', async () => {
+    const { EXPERT_PLAN } = await import('./expert')
+    const { findTutorial } = await import('./tutorials')
+    expect(EXPERT_PLAN.map((m) => m.month)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
+    for (const m of EXPERT_PLAN) for (const slug of m.tutorials) expect(findTutorial(slug), `mes ${m.month}: ${slug}`).toBeDefined()
+  })
+})
