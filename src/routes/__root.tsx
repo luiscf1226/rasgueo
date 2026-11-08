@@ -78,8 +78,10 @@ function RootLayout() {
         <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
           <Link to="/" className="font-display text-xl font-extrabold">Rasgueo</Link>
           <div className="flex flex-wrap gap-4 text-sm font-semibold text-muted">
-            <Link to="/plan" activeProps={{ className: 'text-ink' }}>Plan 2 semanas</Link>
+            <Link to="/plan" activeProps={{ className: 'text-ink' }}>2 semanas</Link>
+            <Link to="/plan-experto" activeProps={{ className: 'text-ink' }}>Experto</Link>
             <Link to="/tutoriales" activeProps={{ className: 'text-ink' }}>Tutoriales</Link>
+            <Link to="/leer" activeProps={{ className: 'text-ink' }}>Lector</Link>
             <Link to="/ruta" activeProps={{ className: 'text-ink' }}>Ruta</Link>
             <Link to="/canciones" activeProps={{ className: 'text-ink' }}>Canciones</Link>
             <Link to="/acordes" activeProps={{ className: 'text-ink' }}>Acordes</Link>

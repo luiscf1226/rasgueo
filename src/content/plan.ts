@@ -11,6 +11,10 @@ export type PlanDay = {
   steps: readonly [warmup: string, chords: string, rhythm: string, song: string]
   exercise: Exercise
   song?: string
+  /** Tutorial que acompaña el día. */
+  tutorial?: string
+  /** El día usa el lector de canciones (/leer). */
+  reader?: boolean
 }
 
 /** Lo que un principiante necesita antes del día 1. */
@@ -77,51 +81,63 @@ export const PLAN: readonly PlanDay[] = [
   {
     day: 8, title: 'Si menor fácil', newChords: ['Bm'],
     goal: 'Bm de cuatro cuerdas y D–Bm–G–D a 65 bpm.',
-    steps: ['Repaso de la semana: los seis acordes', 'Bm fácil: rasguea solo las cuatro cuerdas agudas', 'D–Bm–G–D con patrón balada a 60 bpm', '“Just the Way You Are” con capo 3'],
+    steps: ['Tab: lee y toca la escala de Do del tutorial “Leer tablaturas”', 'Bm fácil: rasguea solo las cuatro cuerdas agudas', 'D–Bm–G–D con patrón balada a 60 bpm', '“Just the Way You Are” con capo 3'],
     exercise: { progression: 'just-the-way', bpm: 60 },
     song: 'just-the-way-you-are',
+    tutorial: 'leer-tablaturas',
   },
   {
     day: 9, title: 'Just the Way You Are', newChords: [],
     goal: '“Just the Way You Are” completa sobre la grabación.',
-    steps: ['Cambios D ↔ Bm, un minuto', 'Bm ↔ G sin levantar el dedo 3', 'D–Bm–G–D a 70 bpm', '“Just the Way You Are” completa, cantando el coro'],
+    steps: ['Tab: la araña 1-2-3-4 leyendo la tablatura, a 70', 'Bm ↔ G sin levantar el dedo 3', 'D–Bm–G–D a 70 bpm', '“Just the Way You Are” completa, cantando el coro'],
     exercise: { progression: 'just-the-way', bpm: 70 },
     song: 'just-the-way-you-are',
+    tutorial: 'dedos-independientes',
   },
   {
     day: 10, title: 'Enamorados', newChords: [],
     goal: 'Estrofa y coro de “Enamorados” con capo 2.',
-    steps: ['Cambios G ↔ A y A ↔ D', 'Estrofa D–Bm–G–A a 65 bpm', 'Coro D–G–D–A a 65 bpm', '“Enamorados” sobre la grabación'],
+    steps: ['Lector: pega el cifrado de una canción que le guste a tu pareja y usa el capo que te sugiere', 'Estrofa D–Bm–G–A a 65 bpm', 'Coro D–G–D–A a 65 bpm', '“Enamorados” sobre la grabación'],
     exercise: { progression: 'enamorados-estrofa', bpm: 65 },
     song: 'enamorados',
+    reader: true,
   },
   {
     day: 11, title: 'Little Things y el arpegio', newChords: [],
     goal: 'Estrofa de “Little Things” en arpegio y coro rasgueado (capo 5).',
-    steps: ['Arpegio: bajo y luego cuerdas 3-2-1, despacio', 'Estrofa D–G–Bm–A en arpegio', 'Coro Em–G–Bm–A con patrón balada a 65 bpm', '“Little Things” completa'],
+    steps: ['Pentatónica de La menor: súbela y bájala una vez, despacio', 'Estrofa D–G–Bm–A en arpegio', 'Coro Em–G–Bm–A con patrón balada a 65 bpm', '“Little Things” completa'],
     exercise: { progression: 'little-things-coro', bpm: 65 },
     song: 'little-things',
+    tutorial: 'pentatonica-y-solos',
   },
   {
     day: 12, title: 'Amor real: estrofa', newChords: [],
     goal: 'Intro y estrofa de “Amor real” limpias con capo 2.',
-    steps: ['Cambios Em ↔ Bm y Am ↔ Bm', 'Em–Bm–Am–Bm acorde por acorde', 'Estrofa a 60 bpm con patrón balada', 'Toca la intro sobre la grabación'],
+    steps: ['Solo: lee y toca la frase de ejemplo del tutorial de pentatónica a 60', 'Em–Bm–Am–Bm acorde por acorde', 'Estrofa a 60 bpm con patrón balada', 'Toca la intro sobre la grabación'],
     exercise: { progression: 'amor-real-estrofa', bpm: 60 },
     song: 'amor-real',
+    tutorial: 'pentatonica-y-solos',
   },
   {
     day: 13, title: 'Amor real: coro', newChords: [],
     goal: '“Amor real” completa, aunque sea a 80 % del tempo.',
-    steps: ['Cambios C ↔ G y Am ↔ Em', 'Coro C–G–Am–Em–D–Am–D a 60 bpm', 'Estrofa y coro seguidos a 65 bpm', '“Amor real” completa sobre la grabación'],
+    steps: ['Lector: pega la tab de una intro o solo sencillo de la canción que elegiste y tócala a 60', 'Coro C–G–Am–Em–D–Am–D a 60 bpm', 'Estrofa y coro seguidos a 65 bpm', '“Amor real” completa sobre la grabación'],
     exercise: { progression: 'amor-real-coro', bpm: 60 },
     song: 'amor-real',
+    reader: true,
   },
   {
-    day: 14, title: 'Concierto', newChords: [],
-    goal: 'Toca y graba dos canciones completas de principio a fin.',
-    steps: ['Afina y calienta con todos los acordes', 'Repasa las partes que más te costaron', 'Elige dos canciones del plan y tócalas sin parar', 'Grábate y escúchate: eso es lo que lograste en dos semanas'],
+    day: 14, title: 'Serenata', newChords: [],
+    goal: 'Tocarle a tu pareja dos canciones completas y la intro que aprendiste, sin parar.',
+    steps: [
+      'Afina, pon el capo donde te quede cómodo para cantar y calienta con los acordes de las canciones',
+      'Ensaya una vez cada canción de principio a fin; si fallas, sigue: nadie nota un acorde, todos notan una pausa',
+      'Empieza con la intro o el solo que leíste ayer: abre la serenata',
+      'Toca las dos canciones mirándola, no a la guitarra. Rasguea más suave en las estrofas y más fuerte en el coro',
+    ],
     exercise: { progression: 'pop-re', bpm: 70 },
-    song: 'amor-real',
+    song: 'perfect',
+    reader: true,
   },
 ]
 

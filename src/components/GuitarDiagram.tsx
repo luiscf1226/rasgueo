@@ -41,6 +41,10 @@ type Props = {
   /** Nota de `notes` que está sonando. */
   active?: number
   notesLabel?: string
+  /** Capo puesto: "Escuchar" suena en el tono real. */
+  capo?: number
+  /** Nota bajo la guitarra (p. ej. "Se toca como C7"). */
+  note?: string
 }
 
 /** Cejilla: el índice pisa varias cuerdas en el traste más bajo del acorde. */
@@ -51,7 +55,7 @@ function barreOf(chord: Chord) {
   return { fret: chord.frets[strings[0]!]!, from: strings[0]!, to: strings[strings.length - 1]! }
 }
 
-export function GuitarDiagram({ chord, notes, active, notesLabel }: Props) {
+export function GuitarDiagram({ chord, notes, active, notesLabel, capo, note }: Props) {
   const label = chord
     ? describe(chord)
     : notes
@@ -192,7 +196,17 @@ export function GuitarDiagram({ chord, notes, active, notesLabel }: Props) {
           {chord.frets.includes(0) && <span className="text-muted">○ al aire: suena sin pisarla</span>}
           {chord.frets.includes(-1) && <span className="text-muted">× no la toques</span>}
           {barre && <span className="text-muted">▮ cejilla: el índice pisa varias cuerdas en el traste {barre.fret}</span>}
-          <button onClick={() => getEngine().strum(chord.frets, 'D')} className={`${buttonClass.secondary} ml-auto`}>▶ Escuchar</button>
+          {note && <span className="w-full text-muted">{note}</span>}
+          <button
+            onClick={() => {
+              const engine = getEngine()
+              if (capo === undefined) engine.strum(chord.frets, 'D')
+              else engine.withCapo(capo, () => engine.strum(chord.frets, 'D'))
+            }}
+            className={`${buttonClass.secondary} ml-auto`}
+          >
+            ▶ Escuchar
+          </button>
         </figcaption>
       )}
     </figure>

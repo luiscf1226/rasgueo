@@ -6,6 +6,7 @@ export const Route = createFileRoute('/herramientas')({
 })
 
 const TOOLS = [
+  { to: '/leer', title: 'Lector de canciones', text: 'Pega cualquier cifrado o tab: acordes en la guitarra, capo sugerido, cambio de tono, auto-scroll y el solo nota por nota.' },
   { to: '/afinador', title: 'Afinador', text: 'Con el micrófono: te dice la cuerda, la nota y cuánto falta.' },
   { to: '/metronomo', title: 'Metrónomo', text: 'Tap tempo, compases de 2 a 7, corcheas, tresillos y semicorcheas.' },
   { to: '/entrenador', title: 'Entrenador de notas', text: 'Un juego para aprender las notas del mástil, con racha y récord.' },

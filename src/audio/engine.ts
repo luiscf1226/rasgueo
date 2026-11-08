@@ -75,6 +75,17 @@ export class GuitarEngine {
     this.voices[stringIndex] = { src, gain }
   }
 
+  /** Toca algo con el capo puesto sin dejar el capo cambiado (el tono se calcula al programar cada nota). */
+  withCapo(capo: number, play: () => void) {
+    const prev = this.capo
+    this.capo = capo
+    try {
+      play()
+    } finally {
+      this.capo = prev
+    }
+  }
+
   strum(frets: Frets, dir: StrumDirection, when = this.ctx.currentTime + 0.01, velocity?: number) {
     let strings = frets.flatMap((f, i) => (f >= 0 ? [i] : []))
     if (dir === 'U') strings = strings.filter((i) => i >= 2).reverse()
