@@ -113,7 +113,7 @@ const TECH = { h: 'h', p: 'p', '/': '/', b: 'b' } as const
 export function TabPlayer({ notes, title, bpm: initial = 80 }: { notes: readonly TabNote[]; title: string; bpm?: number }) {
   const [bpm, setBpm] = useState(initial)
   // La b (bend) sube un tono: suena dos trastes arriba.
-  const sounding = notes.map((n) => ({ s: 6 - n.s, f: n.tech === 'b' ? n.f + 2 : n.f }))
+  const sounding = notes.map((n) => ({ s: 6 - n.s, f: n.tech === 'b' ? (n.to ?? n.f + 2) : n.f }))
   const seq = useSequence(sounding, bpm)
   const W = 34
   return (

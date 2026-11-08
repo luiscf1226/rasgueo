@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chordName, chordsIn, classifyLine, parseAsciiTab, parseChord, shapeFor, suggestCapo, transpose } from './chordText'
+import { chordName, chordsIn, classifyLine, layoutChordLine, parseAsciiTab, parseChord, shapeFor, suggestCapo, transpose } from './chordText'
 
 const names = (...xs: string[]) => xs.map((x) => parseChord(x)!)
 
@@ -9,6 +9,11 @@ describe('lector de cifrados', () => {
     expect(chordName(parseChord('Bbmaj7')!)).toBe('Bbmaj7')
     expect(chordName(parseChord('G/B')!)).toBe('G/B')
     expect(parseChord('Dsus')!.quality).toBe('sus4')
+    // S1: no cambia la armonía
+    expect(chordName(parseChord('Cdim')!)).toBe('Cdim')
+    expect(chordName(parseChord('Caug')!)).toBe('Caug')
+    expect(chordName(parseChord('C6')!)).toBe('C6')
+    expect(chordName(transpose(parseChord('C9')!, 2))).toBe('D9')
     expect(parseChord('Amor')).toBeNull()
     expect(parseChord('Hola')).toBeNull()
   })
@@ -36,6 +41,34 @@ describe('lector de cifrados', () => {
     const cm = shapeFor(parseChord('Cm')!)
     expect(cm.frets).toEqual([-1, 3, 5, 5, 4, 3])
     expect(cm.spanish).toBe('Do menor')
+    // S2: solo formas que existen para esa calidad
+    expect(shapeFor(parseChord('Fmaj7')!).frets).toEqual([-1, 8, 10, 9, 10, 8])
+    expect(shapeFor(parseChord('Fsus2')!).frets).toEqual([-1, 8, 10, 10, 8, 8])
+    expect(shapeFor(parseChord('Cdim')!).frets).toEqual([-1, 3, 4, 5, 4, -1])
+    expect(shapeFor(parseChord('C9')!).simplified).toBe('C7')
+  })
+
+  it('respeta el bajo de los acordes con barra', () => {
+    // S3
+    expect(shapeFor(parseChord('C/G')!).frets).toEqual([3, 3, 2, 0, 1, 0])
+    expect(shapeFor(parseChord('G/B')!).frets).toEqual([-1, 2, 0, 0, 0, 3])
+    expect(shapeFor(parseChord('Am/G')!).frets).toEqual([3, 0, 2, 2, 1, 0])
+  })
+
+  it('reconoce barras de compás pegadas a los acordes', () => {
+    // S4
+    const line = classifyLine('|G |D |Em |C |')
+    expect(line.kind).toBe('chords')
+    expect(line.tokens.filter((t) => t.chord).map((t) => t.text)).toEqual(['G', 'D', 'Em', 'C'])
+  })
+
+  it('mantiene las columnas al transportar', () => {
+    // S5
+    const line = classifyLine('G       D       Em       C')
+    const up = layoutChordLine(line.tokens, (c) => chordName(transpose(c, 1)))
+    expect(up.map((p) => [p.col, p.text])).toEqual([[0, 'Ab'], [8, 'Eb'], [16, 'Fm'], [25, 'C#']])
+    const tight = layoutChordLine(classifyLine('G D').tokens, (c) => chordName(transpose(c, 1)))
+    expect(tight.map((p) => [p.col, p.text])).toEqual([[0, 'Ab'], [3, 'Eb']])
   })
 
   it('sugiere el capo que deja todos los acordes abiertos', () => {
@@ -70,6 +103,12 @@ describe('lector de tablaturas', () => {
       [{ s: 1, f: 0 }, { s: 2, f: 0 }, { s: 3, f: 0 }],
       [{ s: 4, f: 12 }],
     ])
+  })
+
+  it('lee el bend como una sola nota con su destino', () => {
+    // S7
+    const tab = ['e|-----|', 'B|-7b9-|', 'G|-5b--|', 'D|-----|', 'A|-----|', 'E|-----|'].join('\n')
+    expect(parseAsciiTab(tab)).toEqual([[{ s: 2, f: 7, tech: 'b', to: 9 }, { s: 3, f: 5, tech: 'b' }]])
   })
 
   it('une varios sistemas e ignora texto alrededor', () => {

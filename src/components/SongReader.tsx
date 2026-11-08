@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getEngine } from '~/audio/engine'
-import { chordName, chordsIn, classifyLine, parseAsciiTab, shapeFor, suggestCapo, transpose, type Line, type ParsedChord, type TabColumn } from '~/lib/chordText'
+import { chordName, chordsIn, classifyLine, layoutChordLine, parseAsciiTab, shapeFor, suggestCapo, transpose, type Line, type ParsedChord, type TabColumn } from '~/lib/chordText'
 import { readJson, writeJson } from '~/lib/local'
 import { GuitarDiagram } from './GuitarDiagram'
 import { buttonClass } from './ui'
@@ -61,11 +61,14 @@ export function SongReader() {
     const text = draft.trim()
     if (!text) return
     const title = text.split('\n').find((l) => l.trim())!.trim().slice(0, 60)
-    const capo = suggestCapo(chordsIn(text.split('\n').map(classifyLine))).capo
+    const chords = chordsIn(text.split('\n').map(classifyLine))
     if (current) {
-      persist(songs.map((s) => (s.id === current.id ? { ...s, title, text, capo: s.text === text ? s.capo : capo } : s)))
+      // Si los acordes no cambiaron (solo la letra), el capo elegido se queda.
+      const key = (t: string) => chordsIn(t.split('\n').map(classifyLine)).map(chordName).sort().join()
+      const capo = key(current.text) === key(text) ? current.capo : suggestCapo(chords.map((c) => transpose(c, current.shift))).capo
+      persist(songs.map((s) => (s.id === current.id ? { ...s, title, text, capo } : s)))
     } else {
-      const song: Saved = { id: String(Date.now()), title, text, shift: 0, capo }
+      const song: Saved = { id: String(Date.now()), title, text, shift: 0, capo: suggestCapo(chords).capo }
       persist([song, ...songs].slice(0, 30))
       setCurrentId(song.id)
     }
@@ -159,7 +162,8 @@ function Sheet({ song, onChange }: { song: Saved; onChange: (patch: Partial<Save
 
   const pick = (c: ParsedChord) => {
     setSelected(chordName(c))
-    getEngine().strum(shapeFor(c).frets, 'D')
+    const engine = getEngine()
+    engine.withCapo(song.capo, () => engine.strum(shapeFor(c).frets, 'D'))
   }
 
   return (
@@ -210,7 +214,17 @@ function Sheet({ song, onChange }: { song: Saved; onChange: (patch: Partial<Save
               </button>
             ))}
           </div>
-          <GuitarDiagram chord={shapeFor(sel)} />
+          <GuitarDiagram
+            chord={shapeFor(sel)}
+            capo={song.capo}
+            note={
+              shapeFor(sel).simplified
+                ? `${chordName(sel)} se toca aquí como ${shapeFor(sel).simplified}, que tiene sus notas principales.`
+                : shapeFor(sel).bassOmitted
+                  ? `El bajo ${chordName(sel).split('/')[1]} no cabe en esta forma: tócalo en la 6.ª o 5.ª cuerda o déjalo.`
+                  : undefined
+            }
+          />
           {song.capo > 0 && <p className="text-sm text-muted">Pon el capo en el traste {song.capo}. Los acordes de arriba son las formas que tocas con el capo puesto.</p>}
         </div>
       )}
@@ -228,13 +242,19 @@ function LineView({ line, play, onPick }: { line: Line; play: (c: ParsedChord) =
   if (line.kind === 'blank') return <div className="h-[1em]" />
   if (line.kind === 'section') return <div className="mt-3 font-sans font-bold text-brass">{line.tokens[0]!.text}</div>
   if (line.kind === 'chords') {
+    const placed = layoutChordLine(line.tokens, (c) => chordName(play(c)))
+    let col = 0
     return (
       <div className="whitespace-pre font-bold text-brass">
-        {line.tokens.map((t, k) => {
-          if (!t.chord) return <span key={k}>{t.text}</span>
-          const name = chordName(play(t.chord))
-          // Mantiene la alineación con la letra aunque el nombre cambie de largo.
-          return <button key={k} onClick={() => onPick(play(t.chord!))} className="hover:underline">{name.padEnd(t.text.length, ' ')}</button>
+        {placed.map((p, k) => {
+          const gap = ' '.repeat(Math.max(0, p.col - col))
+          col = p.col + p.text.length
+          return (
+            <span key={k}>
+              {gap}
+              {p.chord ? <button onClick={() => onPick(play(p.chord!))} className="hover:underline">{p.text}</button> : p.text}
+            </span>
+          )
         })}
       </div>
     )
@@ -276,7 +296,7 @@ function TabSheet({ columns }: { columns: readonly TabColumn[] }) {
       const when = t0 + k * step
       timers.current.push(
         setTimeout(() => {
-          for (const n of col) engine.pluck(6 - n.s, n.tech === 'b' ? n.f + 2 : n.f, when, n.tech === 'h' || n.tech === 'p' ? 0.55 : 0.75)
+          for (const n of col) engine.pluck(6 - n.s, n.tech === 'b' ? (n.to ?? n.f + 2) : n.f, when, n.tech === 'h' || n.tech === 'p' ? 0.55 : 0.75)
           setActive(k)
         }, Math.max(0, (when - engine.ctx.currentTime) * 1000 - 50)),
       )

@@ -77,4 +77,4 @@ export type Song = {
 export type NotePos = { s: number; f: number; label?: string; finger?: number; root?: boolean }
 
 /** Nota de una tablatura: cuerda 1 (Mi aguda) a 6, traste y técnica opcional. */
-export type TabNote = { s: 1 | 2 | 3 | 4 | 5 | 6; f: number; tech?: 'h' | 'p' | '/' | 'b' }
+export type TabNote = { s: 1 | 2 | 3 | 4 | 5 | 6; f: number; tech?: 'h' | 'p' | '/' | 'b'; /** Traste al que llega el bend (sin él, un tono arriba). */ to?: number }
