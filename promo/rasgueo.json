@@ -1,8 +1,8 @@
 {
-  "duracion_s": 27.7,
+  "duracion_s": 27.9,
   "hook": "Hice una app para aprender guitarra desde cero",
   "funciones": [
-    "Canciones paso a paso, compás por compás, con la guitarra que muestra dónde va cada dedo (/canciones/mi-ultimo-dia)",
+    "Canciones paso a paso, compás por compás, con la guitarra que muestra dónde va cada dedo (/canciones/cumpleanos-feliz, canción tradicional de dominio público)",
     "Práctica de hoy: plan de 20 min en cuatro partes con temporizador (/hoy)",
     "Afinador con el micrófono: detecta la cuerda y dice si está baja o afinada (/afinador)"
   ],
