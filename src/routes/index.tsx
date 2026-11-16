@@ -1,0 +1,36 @@
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { CHORD_NAMES_IN_ROUTE, LEVELS, TOTAL_LESSONS } from '~/content/levels'
+
+export const Route = createFileRoute('/')({ component: Home })
+
+function Home() {
+  const stats = [
+    [LEVELS.length, 'niveles'],
+    [TOTAL_LESSONS, 'lecciones'],
+    [CHORD_NAMES_IN_ROUTE.length, 'acordes'],
+    [16, 'semanas'],
+  ] as const
+  return (
+    <main className="wrap py-14">
+      <h1 className="font-display max-w-3xl text-5xl font-extrabold leading-tight text-balance">
+        De no saber un acorde a tocar <span className="text-brass">“Mi último día”</span> completa.
+      </h1>
+      <p className="mt-4 max-w-xl text-lg text-muted">
+        Lecciones cortas en español, ejercicios con metrónomo y una ruta que termina en canciones de Tercer Cielo.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/ruta" className="rounded-full bg-brass px-5 py-3 font-bold text-brass-ink">Empezar nivel 0</Link>
+        <Link to="/guitarra" className="rounded-full px-5 py-3 font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Probar la guitarra virtual</Link>
+      </div>
+      <dl className="mt-8 flex flex-wrap gap-8">
+        {stats.map(([n, label]) => (
+          <div key={label}>
+            <dt className="sr-only">{label}</dt>
+            <dd className="font-display text-3xl font-extrabold">{n}</dd>
+            <span className="text-sm text-muted">{label}</span>
+          </div>
+        ))}
+      </dl>
+    </main>
+  )
+}
