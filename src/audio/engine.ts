@@ -75,6 +75,17 @@ export class GuitarEngine {
     this.voices[stringIndex] = { src, gain }
   }
 
+  /** Toca algo con el capo puesto sin dejar el capo cambiado (el tono se calcula al programar cada nota). */
+  withCapo(capo: number, play: () => void) {
+    const prev = this.capo
+    this.capo = capo
+    try {
+      play()
+    } finally {
+      this.capo = prev
+    }
+  }
+
   strum(frets: Frets, dir: StrumDirection, when = this.ctx.currentTime + 0.01, velocity?: number) {
     let strings = frets.flatMap((f, i) => (f >= 0 ? [i] : []))
     if (dir === 'U') strings = strings.filter((i) => i >= 2).reverse()
@@ -89,6 +100,39 @@ export class GuitarEngine {
     const order = [strings[0], strings[n - 3], strings[n - 2], strings[n - 1], strings[n - 2], strings[n - 3]]
     const t0 = this.ctx.currentTime + 0.02
     order.forEach((s, k) => s !== undefined && this.pluck(s, frets[s]!, t0 + k * step, k === 0 ? 0.8 : 0.6))
+  }
+
+  /** Rasgueo apagado (chasquido): la mano derecha golpea las cuerdas silenciadas. */
+  chuck(when = this.ctx.currentTime + 0.01) {
+    const len = Math.floor(this.ctx.sampleRate * 0.05)
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
+    const src = this.ctx.createBufferSource()
+    src.buffer = buf
+    const band = this.ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = 1800
+    band.Q.value = 0.8
+    const gain = this.ctx.createGain()
+    gain.gain.value = 0.9
+    src.connect(band).connect(gain).connect(this.out)
+    // El golpe también apaga lo que estaba sonando.
+    this.voices.forEach((v) => v?.gain.gain.setTargetAtTime(0, when, 0.01))
+    src.start(when)
+  }
+
+  /** Clic suave para las subdivisiones del metrónomo. */
+  tick(when: number) {
+    const osc = this.ctx.createOscillator()
+    const gain = this.ctx.createGain()
+    osc.frequency.value = 800
+    gain.gain.setValueAtTime(0.0001, when)
+    gain.gain.exponentialRampToValueAtTime(0.05, when + 0.002)
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.03)
+    osc.connect(gain).connect(this.ctx.destination)
+    osc.start(when)
+    osc.stop(when + 0.04)
   }
 
   click(when: number, accent: boolean) {

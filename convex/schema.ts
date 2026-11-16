@@ -23,13 +23,44 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_user_lesson', ['userId', 'lessonId']),
 
-  // Se llenan en #15 (racha) y #18 (grabaciones).
-  practiceSessions: defineTable({
+    practiceSessions: defineTable({
     userId: v.id('users'),
     day: v.string(),
     minutes: v.number(),
     kind: practiceKind,
   }).index('by_user_day', ['userId', 'day']),
+
+  milestones: defineTable({
+    userId: v.id('users'),
+    levelId: v.string(),
+  }).index('by_user_level', ['userId', 'levelId']),
+
+  // Eventos para las métricas del MVP (#25). Solo los escribe el servidor.
+  events: defineTable({
+    userId: v.id('users'),
+    name: v.union(
+      v.literal('lesson_completed'),
+      v.literal('level_completed'),
+      v.literal('practice_logged'),
+      v.literal('mode_changed'),
+      v.literal('song_completed'),
+    ),
+    props: v.optional(v.record(v.string(), v.union(v.string(), v.number()))),
+  })
+    .index('by_name', ['name'])
+    .index('by_user', ['userId']),
+
+  // Canciones agregadas desde Claude por el servidor MCP (convex/http.ts). Solo acordes, sin letras.
+  songs: defineTable({
+    slug: v.string(),
+    title: v.string(),
+    artist: v.string(),
+    capo: v.optional(v.number()),
+    level: v.optional(v.number()),
+    sections: v.array(v.object({ name: v.string(), chords: v.array(v.string()) })),
+    chartUrl: v.optional(v.string()),
+    notes: v.optional(v.string()),
+  }).index('by_slug', ['slug']),
 
   recordings: defineTable({
     userId: v.id('users'),

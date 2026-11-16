@@ -1,11 +1,10 @@
 import type { AuthConfig } from 'convex/server'
 
-// Para activar Clerk (#3):
-// 1. npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<tu-app>.clerk.accounts.dev
-// 2. Descomenta el proveedor de abajo.
-// Convex rechaza el deploy si este archivo menciona la variable antes de que exista.
+// CLERK_JWT_ISSUER_DOMAIN es la Frontend API URL de Clerk (https://<app>.clerk.accounts.dev).
+// Debe existir en cada deployment de Convex (dev y prod) o el deploy falla.
+// La integración de Convex en Clerk pone aud "convex" en el token de sesión.
 export default {
   providers: [
-    // { domain: process.env.CLERK_JWT_ISSUER_DOMAIN!, applicationID: 'convex' },
+    { domain: process.env.CLERK_JWT_ISSUER_DOMAIN!, applicationID: 'convex' },
   ],
 } satisfies AuthConfig

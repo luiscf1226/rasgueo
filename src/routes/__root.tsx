@@ -10,6 +10,8 @@ import { createServerFn } from '@tanstack/react-start'
 import { ConvexProviderWithAuth, type ConvexReactClient } from 'convex/react'
 import { ConvexProviderWithClerk } from 'convex/react-clerk'
 import { CLERK_ENABLED } from '~/lib/env'
+import { SessionProvider } from '~/lib/session'
+import { ModeToggle, StreakBadge } from '~/components/ui'
 import appCss from '~/styles/app.css?url'
 
 /** Sin Clerk nadie inicia sesión, pero `useConvexAuth` sigue necesitando un proveedor de auth. */
@@ -73,16 +75,30 @@ function RootLayout() {
   const page = (
     <>
       <nav className="border-b border-line">
-        <div className="wrap flex items-center gap-6 py-4">
+        <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
           <Link to="/" className="font-display text-xl font-extrabold">Rasgueo</Link>
-          <div className="flex gap-4 text-sm font-semibold text-muted">
+          <div className="flex flex-wrap gap-4 text-sm font-semibold text-muted">
+            <Link to="/plan" activeProps={{ className: 'text-ink' }}>2 semanas</Link>
+            <Link to="/plan-experto" activeProps={{ className: 'text-ink' }}>Experto</Link>
+            <Link to="/tutoriales" activeProps={{ className: 'text-ink' }}>Tutoriales</Link>
+            <Link to="/leer" activeProps={{ className: 'text-ink' }}>Lector</Link>
             <Link to="/ruta" activeProps={{ className: 'text-ink' }}>Ruta</Link>
-            <Link to="/guitarra" activeProps={{ className: 'text-ink' }}>Guitarra virtual</Link>
+            <Link to="/canciones" activeProps={{ className: 'text-ink' }}>Canciones</Link>
+            <Link to="/acordes" activeProps={{ className: 'text-ink' }}>Acordes</Link>
+            <Link to="/herramientas" activeProps={{ className: 'text-ink' }}>Herramientas</Link>
+            <Link to="/hoy" activeProps={{ className: 'text-ink' }}>Hoy</Link>
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <StreakBadge />
+            <ModeToggle />
           </div>
           {CLERK_ENABLED && (
-            <div className="ml-auto">
+            <div>
               <Show when="signed-in">
-                <UserButton />
+                <div className="flex items-center gap-3">
+                  <Link to="/perfil" className="text-sm font-semibold text-muted" activeProps={{ className: 'text-ink' }}>Perfil</Link>
+                  <UserButton />
+                </div>
               </Show>
               <Show when="signed-out">
                 <SignInButton mode="modal">
@@ -102,13 +118,13 @@ function RootLayout() {
   if (!CLERK_ENABLED) {
     return (
       <ConvexProviderWithAuth client={convexClient} useAuth={useNoAuth}>
-        {page}
+        <SessionProvider>{page}</SessionProvider>
       </ConvexProviderWithAuth>
     )
   }
   return (
     <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
-      {page}
+      <SessionProvider>{page}</SessionProvider>
     </ConvexProviderWithClerk>
   )
 }

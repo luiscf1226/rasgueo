@@ -14,3 +14,4 @@ dist/
 .env.*.local
 src/routeTree.gen.ts
 .convex-tmp/
+.vercel

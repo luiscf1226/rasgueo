@@ -3,18 +3,39 @@ import { getEngine } from '~/audio/engine'
 import { BALLAD, COUNTS, Practicer, type Tick } from '~/audio/practicer'
 import { CHORDS, isChordId } from '~/content/chords'
 import { PROGRESSIONS } from '~/content/songs'
+import type { Progression } from '~/content/types'
 
 const framesOf = (chords: readonly string[]) => chords.filter(isChordId).map((id) => CHORDS[id].frets)
 
-export function PracticePanel({ onChord }: { onChord: (id: string) => void }) {
-  const [progId, setProgId] = useState(PROGRESSIONS[0]!.id)
-  const [bpm, setBpm] = useState(72)
+type Props = {
+  progression?: string
+  bpm?: number
+  /** Se llama al cambiar progresión o velocidad (p. ej. para guardarlas en la URL). */
+  onChange?: (value: { progression: string; bpm: number }) => void
+  /** Se llama al empezar cada compás con el acorde que suena. */
+  onChord?: (id: string) => void
+  /** Oculta el selector de progresión (cuando la página ya la fija). */
+  fixed?: boolean
+  /** Progresión que no está en el catálogo; se agrega al selector y empieza elegida. */
+  custom?: Progression
+}
+
+export function PracticePanel({ progression, bpm: initialBpm = 72, onChange, onChord, fixed, custom }: Props) {
+  const options = custom ? [custom, ...PROGRESSIONS] : PROGRESSIONS
+  const [progId, setProgId] = useState(progression ?? custom?.id ?? PROGRESSIONS[0]!.id)
+  const [bpm, setBpm] = useState(initialBpm)
+  useEffect(() => {
+    if (progression) setProgId(progression)
+  }, [progression])
+  useEffect(() => setBpm(initialBpm), [initialBpm])
   const [metronome, setMetronome] = useState(true)
   const [tick, setTick] = useState<Tick | null>(null)
   const practicer = useRef<Practicer | null>(null)
-  const prog = PROGRESSIONS.find((p) => p.id === progId) ?? PROGRESSIONS[0]!
+  const prog = options.find((p) => p.id === progId) ?? options[0]!
   const chordsRef = useRef(prog.chords)
   chordsRef.current = prog.chords
+  const onChordRef = useRef(onChord)
+  onChordRef.current = onChord
 
   useEffect(() => () => practicer.current?.stop(), [])
   useEffect(() => {
@@ -35,7 +56,7 @@ export function PracticePanel({ onChord }: { onChord: (id: string) => void }) {
     }
     practicer.current ??= new Practicer(getEngine(), framesOf(prog.chords), (t) => {
       setTick(t)
-      if (t.slot === 0) onChord(chordsRef.current[t.bar] ?? '')
+      if (t.slot === 0) onChordRef.current?.(chordsRef.current[t.bar] ?? '')
     })
     practicer.current.bpm = bpm
     practicer.current.metronome = metronome
@@ -49,8 +70,8 @@ export function PracticePanel({ onChord }: { onChord: (id: string) => void }) {
       <div className="grid gap-3">
         <label className="grid gap-1.5 text-sm font-semibold" htmlFor="prog">
           Progresión
-          <select id="prog" value={progId} onChange={(e) => setProgId(e.target.value)} className="rounded-lg border border-line bg-surface p-2 font-normal">
-            {PROGRESSIONS.map((p) => (
+          <select id="prog" value={progId} disabled={fixed} onChange={(e) => { setProgId(e.target.value); onChange?.({ progression: e.target.value, bpm }) }} className="rounded-lg border border-line bg-surface p-2 font-normal">
+            {options.map((p) => (
               <option key={p.id} value={p.id}>{p.label}</option>
             ))}
           </select>
@@ -62,7 +83,7 @@ export function PracticePanel({ onChord }: { onChord: (id: string) => void }) {
         </div>
         <label className="grid gap-1.5 text-sm font-semibold" htmlFor="bpm">
           Velocidad: <span className="font-mono">{bpm} bpm</span>
-          <input id="bpm" type="range" min={50} max={120} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
+          <input id="bpm" type="range" min={50} max={120} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} onPointerUp={() => onChange?.({ progression: progId, bpm })} onKeyUp={() => onChange?.({ progression: progId, bpm })} />
         </label>
       </div>
       <div className="grid content-start gap-3">

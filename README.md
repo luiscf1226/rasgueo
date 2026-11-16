@@ -28,26 +28,29 @@ npx convex dev  # la primera vez crea tu deployment de desarrollo y escribe .env
 pnpm dev        # http://localhost:3000
 pnpm test
 pnpm typecheck
-pnpm build && pnpm start
+pnpm build && pnpm start   # servidor Node en .output/
 ```
 
 Si `npx convex dev` avisa que `/tmp` está en otro sistema de archivos, usa `CONVEX_TMPDIR=$PWD/.convex-tmp`.
 
 ### Cuentas (Clerk)
 
-Sin claves de Clerk la app funciona sin cuentas y el progreso se guarda en el navegador. Para activar las cuentas:
+Las cuentas usan la app "Rasgueo" de Clerk, que ya tiene activada la integración con Convex. Sin claves de Clerk en `.env.local` la app funciona sin cuentas y el progreso se guarda en el navegador.
 
-1. Crea la app en Clerk y activa la integración con Convex en su panel.
-2. Pon `VITE_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en `.env.local`.
-3. `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<tu-app>.clerk.accounts.dev`
-4. Descomenta el proveedor en `convex/auth.config.ts`.
+1. Pon `VITE_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en `.env.local` (Clerk → API keys).
+2. Cada deployment de Convex necesita `CLERK_JWT_ISSUER_DOMAIN`, o `npx convex dev` falla:
+   `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://accurate-grouse-1603.clerk.accounts.dev`
 
 Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/routes/` | Rutas de TanStack Router (`/`, `/ruta`, `/guitarra`) |
-| `src/content/` | Niveles, lecciones, acordes y canciones (sin letras) |
-| `src/audio/` | Motor de guitarra, practicador y cálculo de notas |
-| `src/lib/` | Variables de entorno y progreso (Convex o navegador) |
-| `convex/` | Esquema, usuarios y progreso |
+| `src/routes/` | `/`, `/plan` (2 semanas con guitarra), `/ruta`, `/ruta/$nivel`, `/leccion/$id`, `/guitarra`, `/canciones`, `/canciones/$slug`, `/afinador`, `/hoy`, `/entrar`, `/perfil` (con sesión) |
+| `src/content/` | Niveles, lecciones, plan de 2 semanas, acordes y canciones (sin letras) |
+| `src/audio/` | Motor de guitarra, practicador, afinador y cálculo de notas |
+| `src/lib/` | Sesión, progreso, hitos, modo y práctica (Convex con sesión, navegador sin ella) |
+| `convex/` | Esquema, usuarios, progreso, práctica, grabaciones, métricas y servidor MCP de canciones (`http.ts`) |
+
+Métricas de la beta: `npx convex run analytics:metrics`.
+
+Deploy a producción: [`docs/deploy.md`](docs/deploy.md). Agregar canciones desde Claude: [`docs/mcp.md`](docs/mcp.md).
