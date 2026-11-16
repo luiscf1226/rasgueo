@@ -1,9 +1,31 @@
 /// <reference types="vite/client" />
 import type { ReactNode } from 'react'
-import { HeadContent, Link, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { ClerkProvider, Show, SignInButton, UserButton, useAuth } from '@clerk/tanstack-react-start'
+import { auth } from '@clerk/tanstack-react-start/server'
+import { esES } from '@clerk/localizations'
+import type { ConvexQueryClient } from '@convex-dev/react-query'
+import type { QueryClient } from '@tanstack/react-query'
+import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, useRouteContext } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { ConvexProviderWithAuth, type ConvexReactClient } from 'convex/react'
+import { ConvexProviderWithClerk } from 'convex/react-clerk'
+import { CLERK_ENABLED } from '~/lib/env'
 import appCss from '~/styles/app.css?url'
 
-export const Route = createRootRoute({
+/** Sin Clerk nadie inicia sesión, pero `useConvexAuth` sigue necesitando un proveedor de auth. */
+const NO_AUTH = { isLoading: false, isAuthenticated: false, fetchAccessToken: async () => null }
+const useNoAuth = () => NO_AUTH
+
+const fetchClerkAuth = createServerFn({ method: 'GET' }).handler(async () => {
+  const { userId, getToken } = await auth()
+  return { userId, token: await getToken() }
+})
+
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient
+  convexClient: ConvexReactClient
+  convexQueryClient: ConvexQueryClient
+}>()({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -21,6 +43,13 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: appCss },
     ],
   }),
+  beforeLoad: async (ctx) => {
+    if (!CLERK_ENABLED) return { userId: null }
+    const { userId, token } = await fetchClerkAuth()
+    // Solo existe durante SSR: autentica las queries que corren en el servidor.
+    if (token) ctx.context.convexQueryClient.serverHttpClient?.setAuth(token)
+    return { userId }
+  },
   shellComponent: RootDocument,
   component: RootLayout,
 })
@@ -32,7 +61,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        {CLERK_ENABLED ? <ClerkProvider localization={esES}>{children}</ClerkProvider> : children}
         <Scripts />
       </body>
     </html>
@@ -40,7 +69,8 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function RootLayout() {
-  return (
+  const { convexClient } = useRouteContext({ from: Route.id })
+  const page = (
     <>
       <nav className="border-b border-line">
         <div className="wrap flex items-center gap-6 py-4">
@@ -49,6 +79,18 @@ function RootLayout() {
             <Link to="/ruta" activeProps={{ className: 'text-ink' }}>Ruta</Link>
             <Link to="/guitarra" activeProps={{ className: 'text-ink' }}>Guitarra virtual</Link>
           </div>
+          {CLERK_ENABLED && (
+            <div className="ml-auto">
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+              <Show when="signed-out">
+                <SignInButton mode="modal">
+                  <button className="rounded-full px-4 py-2 text-sm font-bold shadow-[inset_0_0_0_1.5px_var(--line)]">Iniciar sesión</button>
+                </SignInButton>
+              </Show>
+            </div>
+          )}
         </div>
       </nav>
       <Outlet />
@@ -56,5 +98,17 @@ function RootLayout() {
         Tercer Cielo es un proyecto independiente y no está afiliado a este sitio.
       </footer>
     </>
+  )
+  if (!CLERK_ENABLED) {
+    return (
+      <ConvexProviderWithAuth client={convexClient} useAuth={useNoAuth}>
+        {page}
+      </ConvexProviderWithAuth>
+    )
+  }
+  return (
+    <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
+      {page}
+    </ConvexProviderWithClerk>
   )
 }

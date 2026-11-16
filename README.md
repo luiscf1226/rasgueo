@@ -24,16 +24,30 @@ Tercer Cielo no está afiliado a este proyecto.
 
 ```bash
 pnpm install
+npx convex dev  # la primera vez crea tu deployment de desarrollo y escribe .env.local
 pnpm dev        # http://localhost:3000
-pnpm test       # contenido y afinación
+pnpm test
 pnpm typecheck
 pnpm build && pnpm start
 ```
 
-Copia `.env.example` a `.env.local`. Convex (#2) y Clerk (#3) todavía no están conectados.
+Si `npx convex dev` avisa que `/tmp` está en otro sistema de archivos, usa `CONVEX_TMPDIR=$PWD/.convex-tmp`.
+
+### Cuentas (Clerk)
+
+Sin claves de Clerk la app funciona sin cuentas y el progreso se guarda en el navegador. Para activar las cuentas:
+
+1. Crea la app en Clerk y activa la integración con Convex en su panel.
+2. Pon `VITE_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en `.env.local`.
+3. `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<tu-app>.clerk.accounts.dev`
+4. Descomenta el proveedor en `convex/auth.config.ts`.
+
+Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/routes/` | Rutas de TanStack Router (`/`, `/ruta`) |
+| `src/routes/` | Rutas de TanStack Router (`/`, `/ruta`, `/guitarra`) |
 | `src/content/` | Niveles, lecciones, acordes y canciones (sin letras) |
-| `src/audio/` | Motor de guitarra Karplus-Strong y cálculo de notas |
+| `src/audio/` | Motor de guitarra, practicador y cálculo de notas |
+| `src/lib/` | Variables de entorno y progreso (Convex o navegador) |
+| `convex/` | Esquema, usuarios y progreso |
