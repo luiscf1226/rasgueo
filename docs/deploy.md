@@ -4,7 +4,7 @@ Frontend en Vercel (Nitro detecta Vercel al compilar) y backend en el deployment
 
 ## Estado actual
 
-Publicado en **https://rasgueo.lcfapps.com** (también responde en https://rasgueo.vercel.app). El proyecto de Vercel está conectado al repo: cada PR genera una preview y un push a `main` despliega producción.
+Publicado en **https://rasgueo.lcfapps.com**. `rasgueo.vercel.app` redirige ahí (308): con `pk_live` no se puede iniciar sesión en `*.vercel.app`. El proyecto de Vercel está conectado al repo: cada PR genera una preview y un push a `main` despliega producción.
 
 - Convex prod: `colorless-snail-579`, con su deploy key `vercel-rasgueo` en Vercel.
 - Dominio: `rasgueo.lcfapps.com`, un CNAME en Cloudflare (zona `lcfapps.com`, *DNS only*) hacia Vercel.
@@ -43,9 +43,11 @@ Hecho para #37. Si hay que repetirlo (otra instancia u otro dominio):
 4. **Convex prod:** `npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://clerk.rasgueo.lcfapps.com`. Convex dev sigue con `https://accurate-grouse-1603.clerk.accounts.dev`.
 5. **Vercel**, solo *Production*: `VITE_CLERK_PUBLISHABLE_KEY=pk_live_…` y `CLERK_SECRET_KEY=sk_live_…`. Después, redeploy de producción sin caché: Vite incrusta la clave pública al compilar.
 
-Los pasos 4 y 5 van juntos: entre uno y otro el inicio de sesión falla.
+6. **Vercel:** *Settings → Domains* → `rasgueo.vercel.app` → *Redirect to* `rasgueo.lcfapps.com` (308).
 
-Con `pk_live`, `clerkMiddleware` solo acepta tokens emitidos para `https://rasgueo.lcfapps.com` (`authorizedParties` en `src/lib/env.ts`). Si cambia el dominio, cambia `PRODUCTION_ORIGIN`.
+Los pasos 4 a 6 van juntos: entre uno y otro el inicio de sesión falla.
+
+Con `pk_live`, `clerkMiddleware` solo acepta tokens emitidos para `https://rasgueo.lcfapps.com` (`authorizedParties` en `src/lib/env.ts`). Un token de otro origen no da error: Clerk trata la sesión como cerrada. Si cambia el dominio, cambia `PRODUCTION_ORIGIN`.
 
 La instancia de producción da ids de usuario nuevos. Cuando se hizo el cambio, la tabla `users` de Convex prod estaba vacía, así que no hubo progreso que migrar.
 
