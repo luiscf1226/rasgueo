@@ -4,10 +4,11 @@ Frontend en Vercel (Nitro detecta Vercel al compilar) y backend en el deployment
 
 ## Estado actual
 
-Publicado en **https://rasgueo.vercel.app**. El proyecto de Vercel está conectado al repo: cada PR genera una preview y un push a `main` despliega producción.
+Publicado en **https://rasgueo.lcfapps.com**. `rasgueo.vercel.app` redirige ahí (308): con `pk_live` no se puede iniciar sesión en `*.vercel.app`. El proyecto de Vercel está conectado al repo: cada PR genera una preview y un push a `main` despliega producción.
 
 - Convex prod: `colorless-snail-579`, con su deploy key `vercel-rasgueo` en Vercel.
-- Clerk: por ahora usa la instancia de **desarrollo** (`accurate-grouse-1603`), porque producción exige dominio propio. Se ve la etiqueta "Development mode".
+- Dominio: `rasgueo.lcfapps.com`, un CNAME en Cloudflare (zona `lcfapps.com`, *DNS only*) hacia Vercel.
+- Clerk: producción usa la instancia de producción de la app "Rasgueo" en `rasgueo.lcfapps.com` (Frontend API `https://clerk.rasgueo.lcfapps.com`, claves `pk_live_…` / `sk_live_…` solo en el entorno *Production* de Vercel). Las previews y el desarrollo local siguen con la instancia de **desarrollo** (`accurate-grouse-1603`), porque `pk_live` solo funciona en el dominio propio. Ver [Cambio a Clerk de producción](#cambio-a-clerk-de-producción) (#37).
 - `ENABLE_EXPERIMENTAL_COREPACK=1` en Vercel, para que use el pnpm 12 de `packageManager`.
 
 Para volver a publicar sin un push: `vercel deploy --prod`.
@@ -30,6 +31,26 @@ Para volver a publicar sin un push: `vercel deploy --prod`.
 
 5. **Dominio:** agrégalo en Vercel y en Clerk.
 
+## Cambio a Clerk de producción
+
+Hecho para #37. Si hay que repetirlo (otra instancia u otro dominio):
+
+1. **Vercel:** *Settings → Domains* → agrega `rasgueo.lcfapps.com` al proyecto `rasgueo`. Vercel muestra el CNAME que espera.
+2. **Cloudflare** (zona `lcfapps.com`, *DNS → Records*), todos con el proxy apagado (nube gris, *DNS only*):
+   - `rasgueo` → CNAME que muestra Vercel.
+   - Los registros que muestra Clerk en *Configure → Domains* de la instancia de producción: `clerk.rasgueo`, `accounts.rasgueo`, `clkmail.rasgueo` y los dos `…_domainkey.rasgueo`. Copia los valores exactos del dashboard.
+3. **Clerk:** *Create production instance* clonando desarrollo, dominio `rasgueo.lcfapps.com`. Luego *Integrations → Convex* → activar (pone `aud: "convex"` en el token). Espera a que los registros DNS queden verificados y los certificados emitidos.
+4. **Convex prod:** `npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://clerk.rasgueo.lcfapps.com`. Convex dev sigue con `https://accurate-grouse-1603.clerk.accounts.dev`.
+5. **Vercel**, solo *Production*: `VITE_CLERK_PUBLISHABLE_KEY=pk_live_…` y `CLERK_SECRET_KEY=sk_live_…`. Después, redeploy de producción sin caché: Vite incrusta la clave pública al compilar.
+
+6. **Vercel:** *Settings → Domains* → `rasgueo.vercel.app` → *Redirect to* `rasgueo.lcfapps.com` (308).
+
+Los pasos 4 a 6 van juntos: entre uno y otro el inicio de sesión falla.
+
+Con `pk_live`, `clerkMiddleware` solo acepta tokens emitidos para `https://rasgueo.lcfapps.com` (`authorizedParties` en `src/lib/env.ts`). Un token de otro origen no da error: Clerk trata la sesión como cerrada. Si cambia el dominio, cambia `PRODUCTION_ORIGIN`.
+
+La instancia de producción da ids de usuario nuevos. Cuando se hizo el cambio, la tabla `users` de Convex prod estaba vacía, así que no hubo progreso que migrar.
+
 ## Previews por PR
 
 `vercel.json` corre `scripts/vercel-build.sh`, que decide según el entorno:
@@ -42,5 +63,7 @@ Para tener backend por PR: en Convex crea una *Preview Deploy Key* y ponla como 
 
 ## Comprobar
 
-- `/` carga y `/perfil` sin sesión redirige a `/entrar`
+- `/` carga y el HTML lleva `pk_live_`, sin la etiqueta "Development mode"
+- `https://clerk.rasgueo.lcfapps.com/.well-known/openid-configuration` responde con `issuer` = `https://clerk.rasgueo.lcfapps.com`
+- `/perfil` sin sesión redirige a `/entrar`
 - Iniciar sesión, completar una lección y verla en otro dispositivo
