@@ -1,6 +1,6 @@
 import { clerkMiddleware } from '@clerk/tanstack-react-start/server'
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start'
-import { CLERK_ENABLED } from '~/lib/env'
+import { CLERK_ENABLED, clerkAuthorizedParties } from '~/lib/env'
 
 // Con este archivo TanStack Start no añade su middleware CSRF por defecto, así que se añade aquí.
 const csrfMiddleware = createCsrfMiddleware({
@@ -8,5 +8,10 @@ const csrfMiddleware = createCsrfMiddleware({
 })
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: CLERK_ENABLED ? [csrfMiddleware, clerkMiddleware()] : [csrfMiddleware],
+  requestMiddleware: CLERK_ENABLED
+    ? [
+        csrfMiddleware,
+        clerkMiddleware({ authorizedParties: clerkAuthorizedParties(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) }),
+      ]
+    : [csrfMiddleware],
 }))
