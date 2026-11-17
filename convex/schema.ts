@@ -12,7 +12,9 @@ export default defineSchema({
     imageUrl: v.optional(v.string()),
     mode,
     timezone: v.string(),
-  }).index('by_clerkId', ['clerkId']),
+  })
+    .index('by_clerkId', ['clerkId'])
+    .index('by_email', ['email']),
 
   lessonProgress: defineTable({
     userId: v.id('users'),
@@ -44,6 +46,7 @@ export default defineSchema({
       v.literal('practice_logged'),
       v.literal('mode_changed'),
       v.literal('song_completed'),
+      v.literal('account_relinked'),
     ),
     props: v.optional(v.record(v.string(), v.union(v.string(), v.number()))),
   })

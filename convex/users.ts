@@ -3,6 +3,7 @@ import { mutation, query } from './_generated/server'
 import { authedMutation, getCurrentUser } from './lib/auth'
 import { track } from './lib/events'
 import { mode } from './schema'
+import { canRelink, verifiedEmail } from '../src/lib/accountLink'
 
 /** Crea o actualiza el usuario de la sesión actual. Idempotente. */
 export const store = mutation({
@@ -19,6 +20,21 @@ export const store = mutation({
     if (existing) {
       await ctx.db.patch(existing._id, fields)
       return existing._id
+    }
+    // Cuenta creada con otra instancia de Clerk (p. ej. desarrollo antes de pasar a producción):
+    // mismo email verificado → se le pone el id nuevo y conserva su progreso.
+    const email = verifiedEmail(identity)
+    if (email) {
+      const previous =
+        (await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', email)).first()) ??
+        (identity.email !== email
+          ? await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', identity.email)).first()
+          : null)
+      if (canRelink(identity, previous)) {
+        await ctx.db.patch(previous._id, { clerkId: identity.subject, ...fields })
+        await track(ctx, previous._id, 'account_relinked', { from: previous.clerkId })
+        return previous._id
+      }
     }
     return await ctx.db.insert('users', { clerkId: identity.subject, mode: 'fisica', timezone, ...fields })
   },

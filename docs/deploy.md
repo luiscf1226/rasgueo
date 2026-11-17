@@ -15,8 +15,8 @@ Para volver a publicar sin un push: `vercel deploy --prod`.
 ## Una sola vez
 
 1. **Convex:** en el dashboard del proyecto `rasgueo`, crea una *Production Deploy Key* (Settings → Deploy keys).
-2. **Clerk:** crea la instancia de producción con tu dominio. Activa la integración con Convex.
-3. **Convex prod:** `npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://clerk.<tu-dominio>`. Sin esa variable `npx convex deploy` falla.
+2. **Clerk:** instancia de producción en `rasgueo.lcfapps.com` con la integración de Convex. Los pasos exactos (DNS en Cloudflare, dominio en Vercel y orden del cambio) están en el issue #37.
+3. **Convex prod:** `CLERK_JWT_ISSUER_DOMAIN=https://clerk.rasgueo.lcfapps.com` (dashboard → Settings → Environment Variables, o `npx convex env set --prod …`). Sin esa variable `npx convex deploy` falla.
 4. **Vercel:** conecta el repo `luiscf1226/rasgueo`. `vercel.json` ya trae el comando de build. En *Environment Variables* de Production:
 
 | Variable | Valor |
@@ -24,11 +24,18 @@ Para volver a publicar sin un push: `vercel deploy --prod`.
 | `CONVEX_DEPLOY_KEY` | La deploy key de producción |
 | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_…` |
 | `CLERK_SECRET_KEY` | `sk_live_…` |
+| `CLERK_AUTHORIZED_PARTIES` | `https://rasgueo.lcfapps.com` (opcional; Clerk solo acepta sesiones creadas desde ese origen) |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` |
+
+`pk_live` solo funciona en el dominio de producción: en *Preview* y *Development* deja `pk_test_…` / `sk_test_…` y no pongas `CLERK_AUTHORIZED_PARTIES`. `VITE_CLERK_PUBLISHABLE_KEY` queda incrustada al compilar, así que después de cambiarla hay que volver a desplegar.
 
 `VITE_CONVEX_URL` no hace falta: `npx convex deploy --cmd 'pnpm build'` la inyecta durante el build.
 
-5. **Dominio:** agrégalo en Vercel y en Clerk.
+5. **Dominio:** `rasgueo.lcfapps.com` en Vercel (CNAME en Cloudflare, *DNS only*) y en Clerk. `rasgueo.vercel.app` redirige ahí.
+
+### Cuentas al pasar de la instancia de desarrollo a la de producción
+
+Cada instancia de Clerk da ids de usuario distintos. `users.store` reconecta la cuenta anterior cuando el email coincide y Clerk lo marca como verificado (`src/lib/accountLink.ts`), así que el alumno conserva su progreso si vuelve a registrarse con el mismo email. Cada reconexión queda como evento `account_relinked`.
 
 ## Previews por PR
 
