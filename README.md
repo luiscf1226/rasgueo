@@ -41,6 +41,8 @@ Las cuentas usan la app "Rasgueo" de Clerk, que ya tiene activada la integració
 2. Cada deployment de Convex necesita `CLERK_JWT_ISSUER_DOMAIN`, o `npx convex dev` falla:
    `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://accurate-grouse-1603.clerk.accounts.dev`
 
+En local y en las previews se usa la instancia de desarrollo de Clerk (`pk_test_…`). Producción (https://rasgueo.lcfapps.com) usa la instancia de producción (`pk_live_…`), que solo funciona en ese dominio. Ver `docs/deploy.md`.
+
 Al iniciar sesión, el progreso del navegador se sube a la cuenta una sola vez.
 
 | Carpeta | Qué hay |

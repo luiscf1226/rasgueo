@@ -7,6 +7,8 @@ export const practiceKind = v.union(v.literal('calentamiento'), v.literal('acord
 export default defineSchema({
   users: defineTable({
     clerkId: v.string(),
+    // `iss` del token: de qué instancia de Clerk es `clerkId`. Lo usa la reconexión por email.
+    clerkIssuer: v.optional(v.string()),
     name: v.string(),
     email: v.optional(v.string()),
     imageUrl: v.optional(v.string()),

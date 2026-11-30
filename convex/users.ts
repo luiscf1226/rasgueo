@@ -3,7 +3,7 @@ import { mutation, query } from './_generated/server'
 import { authedMutation, getCurrentUser } from './lib/auth'
 import { track } from './lib/events'
 import { mode } from './schema'
-import { canRelink, verifiedEmail } from '../src/lib/accountLink'
+import { pickRelinkCandidate, verifiedEmail } from '../src/lib/accountLink'
 
 /** Crea o actualiza el usuario de la sesión actual. Idempotente. */
 export const store = mutation({
@@ -11,10 +11,12 @@ export const store = mutation({
   handler: async (ctx, { timezone }) => {
     const identity = await ctx.auth.getUserIdentity()
     if (!identity) throw new ConvexError('No hay sesión.')
+    const email = verifiedEmail(identity)
     const fields = {
       name: identity.name ?? identity.nickname ?? 'Alumno',
-      email: identity.email,
+      email: email ?? identity.email,
       imageUrl: identity.pictureUrl,
+      clerkIssuer: identity.issuer,
     }
     const existing = await getCurrentUser(ctx)
     if (existing) {
@@ -22,17 +24,17 @@ export const store = mutation({
       return existing._id
     }
     // Cuenta creada con otra instancia de Clerk (p. ej. desarrollo antes de pasar a producción):
-    // mismo email verificado → se le pone el id nuevo y conserva su progreso.
-    const email = verifiedEmail(identity)
+    // mismo email verificado → se le pone el id nuevo y conserva su progreso. Ver src/lib/accountLink.ts.
     if (email) {
-      const previous =
-        (await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', email)).first()) ??
-        (identity.email !== email
-          ? await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', identity.email)).first()
-          : null)
-      if (canRelink(identity, previous)) {
+      const emails = identity.email && identity.email !== email ? [email, identity.email] : [email]
+      const candidates = []
+      for (const e of emails) {
+        candidates.push(...(await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', e)).take(10)))
+      }
+      const previous = pickRelinkCandidate(identity, candidates)
+      if (previous) {
         await ctx.db.patch(previous._id, { clerkId: identity.subject, ...fields })
-        await track(ctx, previous._id, 'account_relinked', { from: previous.clerkId })
+        await track(ctx, previous._id, 'account_relinked', { from: previous.clerkId, fromIssuer: previous.clerkIssuer ?? '' })
         return previous._id
       }
     }
