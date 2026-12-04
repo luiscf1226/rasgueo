@@ -1,0 +1,17 @@
+{
+  "duracion_s": 27.9,
+  "hook": "Hice una app para aprender guitarra desde cero",
+  "funciones": [
+    "Canciones paso a paso, compás por compás, con la guitarra que muestra dónde va cada dedo (/canciones/cumpleanos-feliz, canción tradicional de dominio público)",
+    "Práctica de hoy: plan de 20 min en cuatro partes con temporizador (/hoy)",
+    "Afinador con el micrófono: detecta la cuerda y dice si está baja o afinada (/afinador)"
+  ],
+  "rotulos": [
+    "Hice una app para aprender guitarra desde cero",
+    "Canciones paso a paso",
+    "Compás por compás, con cada dedo",
+    "Tu práctica de 20 min al día",
+    "Afinador con el micrófono",
+    "Rasgueo · Muy pronto"
+  ]
+}
